@@ -1,0 +1,95 @@
+@startuml
+title SmartDesk | Classes | v1
+footer SmartDesk - Référence UML v1 (provisoire)
+skinparam shadowing false
+skinparam backgroundColor white
+hide empty members
+skinparam classAttributeIconSize 0
+package "Domaine" {
+ class Utilisateur {
+  id: Long
+  role: Role
+ }
+ enum Role {
+ EMPLOYE
+ TECHNICIEN
+ ADMINISTRATEUR
+ }
+ class Ticket {
+  id: Long
+  titre: String
+  description: String
+  statut: StatutTicket
+  +demarrer()
+  +resoudre()
+  +fermer()
+  +rouvrir()
+ }
+ enum StatutTicket {
+ OUVERT
+ EN_COURS
+ RESOLU
+ FERME
+ }
+ class Categorie
+ class Commentaire
+ class HistoriqueTicket
+ class AnalyseIA
+ interface EtatTicket {
+ +demarrer(ticket: Ticket)
+ +resoudre(ticket: Ticket)
+ +fermer(ticket: Ticket)
+ +rouvrir(ticket: Ticket)
+ }
+ class EtatOuvert
+ class EtatEnCours
+ class EtatResolu
+ class EtatFerme
+ class ConstructeurTicket <<Builder>> {
+ +construire(): Ticket
+ }
+ interface StrategieAffectation {
+ +selectionnerTechnicien(ticket: Ticket): Utilisateur
+ }
+ class StrategieAffectationManuelle
+}
+package "Application / Infrastructure" {
+ class FacadeTicket <<Facade>>
+ interface DepotTicket
+ class DepotTicketOracle
+ interface AnalyseurIA {
+ +analyser(ticket: Ticket): AnalyseIA
+ }
+ class AdaptateurGemini <<Adapter>>
+ abstract class CreateurAnalyseurIA <<Factory Method>> {
+ +creerAnalyseur(): AnalyseurIA
+ }
+ class CreateurAnalyseurGemini
+}
+Utilisateur --> Role
+Ticket --> StatutTicket
+Ticket "0..*" --> "1" Utilisateur : demandeur
+Ticket "0..*" --> "0..1" Utilisateur : technicien affecté
+Ticket "0..*" --> "1" Categorie
+Ticket "1" *-- "0..*" Commentaire
+Ticket "1" *-- "0..*" HistoriqueTicket
+Ticket "1" *-- "0..*" AnalyseIA
+Commentaire "0..*" --> "1" Utilisateur : auteur
+Ticket --> EtatTicket : délègue les transitions
+EtatTicket <|.. EtatOuvert
+EtatTicket <|.. EtatEnCours
+EtatTicket <|.. EtatResolu
+EtatTicket <|.. EtatFerme
+ConstructeurTicket ..> Ticket : construit
+StrategieAffectation <|.. StrategieAffectationManuelle
+FacadeTicket ..> ConstructeurTicket
+FacadeTicket ..> StrategieAffectation
+FacadeTicket ..> DepotTicket
+FacadeTicket ..> CreateurAnalyseurIA
+DepotTicket <|.. DepotTicketOracle
+AnalyseurIA <|.. AdaptateurGemini
+CreateurAnalyseurIA <|-- CreateurAnalyseurGemini
+CreateurAnalyseurIA ..> AnalyseurIA : crée
+CreateurAnalyseurGemini ..> AdaptateurGemini : instancie
+
+@enduml

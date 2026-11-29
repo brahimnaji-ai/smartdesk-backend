@@ -1,0 +1,24 @@
+@startuml
+title SmartDesk | Communication | v1
+footer SmartDesk - Référence UML v1 (provisoire)
+skinparam shadowing false
+skinparam backgroundColor white
+left to right direction
+object "employe: Employe" as E
+object "controleur: ControleurTicket" as C
+object "facade: FacadeTicket" as F
+object "constructeur: ConstructeurTicket" as B
+object "depot: DepotTicket" as R
+object "oracle: BaseDeDonnees" as DB
+E --> C : 1: creerTicket(details)
+C --> F : 1.1: creerTicket(commande, demandeur)
+F --> B : 1.1.1: construire()
+F --> R : 1.1.2: enregistrer(ticket, historiqueInitial)
+R --> DB : 1.1.2.1: insérer le ticket et son historique
+C ..> E : 1.2: retourner 201 Created
+note bottom of F
+ Scénario nominal ; valeurs de retour omises
+ sauf la réponse HTTP.
+end note
+
+@enduml

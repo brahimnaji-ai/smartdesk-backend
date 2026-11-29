@@ -1,0 +1,20 @@
+@startuml
+title SmartDesk | États-transitions | v1
+footer SmartDesk - Référence UML v1 (provisoire)
+skinparam shadowing false
+skinparam backgroundColor white
+[*] --> OUVERT : créer
+OUVERT --> EN_COURS : démarrer [technicien affecté]
+EN_COURS --> RESOLU : résoudre
+RESOLU --> EN_COURS : rouvrir
+RESOLU --> FERME : fermer
+FERME --> [*]
+note right of OUVERT
+ L’affectation est distincte du statut
+ dans ce modèle provisoire.
+end note
+note right of FERME
+ Aucune transition métier sortante.
+end note
+
+@enduml

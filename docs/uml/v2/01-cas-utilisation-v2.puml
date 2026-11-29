@@ -1,0 +1,59 @@
+@startuml
+title SmartDesk — cas utilisation — v2
+left to right direction
+actor "Employé" as E
+actor Technicien as T
+actor Administrateur as A
+actor Gemini as G
+rectangle SmartDesk {
+usecase "Se connecter / se déconnecter" as Auth
+usecase "Changer son mot de passe" as PW
+usecase "Consulter / marquer ses notifications" as N
+usecase "Créer un ticket" as C
+usecase "Consulter / rechercher ses tickets" as CE
+usecase "Accepter ou rejeter la résolution" as R
+usecase "Consulter les tickets attribués" as CT
+usecase "Démarrer / résoudre un ticket attribué" as D
+usecase "Commenter un ticket autorisé" as CO
+usecase "Consulter les recommandations IA" as IA
+usecase "Consulter tous les tickets" as CA
+usecase "Classifier un ticket" as CL
+usecase "Affecter / réaffecter manuellement" as AF
+usecase "Gérer comptes et catégories" as GC
+usecase "Consulter rapports et charge" as RP
+usecase "Analyser automatiquement un ticket" as AN
+usecase "Clôturer automatiquement après 7 jours" as AC
+}
+E -- Auth
+T -- Auth
+A -- Auth
+E -- PW
+T -- PW
+A -- PW
+E -- N
+T -- N
+A -- N
+E -- C
+E -- CE
+E -- R
+E -- CO
+T -- CT
+T -- D
+T -- CO
+T -- IA
+A -- CA
+A -- CL
+A -- AF
+A -- GC
+A -- RP
+A -- CO
+A -- IA
+G -- AN
+note right of AN
+Déclenchée après création ; traitement persistant.
+Gemini ne prend aucune décision métier.
+end note
+note right of AC
+Job Oracle interne à la frontière du système.
+end note
+@enduml

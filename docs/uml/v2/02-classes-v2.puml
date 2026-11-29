@@ -1,0 +1,168 @@
+@startuml
+title SmartDesk — classes — v2
+hide empty members
+skinparam classAttributeIconSize 0
+package "Domaine persistant (conceptuel)" {
+class Utilisateur {
+ email
+ hashMotDePasse
+ role : Role
+ actif : Boolean
+}
+class Categorie {
+ code
+ nom
+ actif : Boolean
+}
+class Ticket {
+ titre
+ description
+ statut : StatutTicket
+ priorite : Priorite
+ solution
+ dates
+}
+class HistoriqueTicket {
+ evenement
+ ancienEtat
+ nouvelEtat
+ motif
+ date
+ origineSysteme
+}
+class Commentaire {
+ contenu
+ date
+}
+class AnalyseIA {
+ statut : StatutAnalyse
+ tentatives
+ dates
+ recommandations
+ erreur
+}
+class Notification {
+ evenement
+ message
+ lecture : Lecture
+ date
+}
+enum Role {
+ EMPLOYEE
+ TECHNICIAN
+ ADMIN
+}
+enum StatutTicket {
+ OPEN
+ ASSIGNED
+ IN_PROGRESS
+ RESOLVED
+ CLOSED
+}
+enum Priorite {
+ LOW
+ MEDIUM
+ HIGH
+ CRITICAL
+}
+enum StatutAnalyse {
+ PENDING
+ PROCESSING
+ COMPLETED
+ FAILED
+}
+enum Lecture {
+ READ
+ UNREAD
+}
+Utilisateur "0..*" --> "0..1" Categorie : spécialisation
+Ticket "0..*" --> "1" Utilisateur : propriétaire
+Ticket "0..*" --> "0..1" Utilisateur : technicien courant
+Ticket "0..*" --> "0..1" Categorie : officielle
+Ticket "1" -- "0..*" HistoriqueTicket
+HistoriqueTicket "0..*" --> "0..1" Utilisateur : auteur
+HistoriqueTicket "0..*" --> "0..1" Utilisateur : ancien technicien
+HistoriqueTicket "0..*" --> "0..1" Utilisateur : nouveau technicien
+Ticket "1" -- "0..*" Commentaire
+Commentaire "0..*" --> "1" Utilisateur : auteur
+Ticket "1" -- "1" AnalyseIA
+Ticket "1" -- "0..*" Notification
+Notification "0..*" --> "1" Utilisateur : destinataire
+}
+package "State" {
+interface EtatTicket {
+ +executer(operation)
+}
+class EtatOuvert
+class EtatAffecte
+class EtatEnCours
+class EtatResolu
+class EtatCloture
+EtatTicket <|.. EtatOuvert
+EtatTicket <|.. EtatAffecte
+EtatTicket <|.. EtatEnCours
+EtatTicket <|.. EtatResolu
+EtatTicket <|.. EtatCloture
+Ticket ..> EtatTicket : comportement
+}
+package "Builder / Adapter / Facade" {
+class RequeteIA
+class ConstructeurRequeteIA {
+ +contexte()
+ +instructions()
+ +format()
+ +construire() : RequeteIA
+}
+interface TicketAnalyzer {
+ +analyser(requete : RequeteIA)
+}
+class AdaptateurGemini
+class ClientGemini <<externe>>
+class FacadeAnalyse {
+ +traiter(analyse : AnalyseIA)
+}
+ConstructeurRequeteIA ..> RequeteIA : construit
+TicketAnalyzer <|.. AdaptateurGemini
+AdaptateurGemini --> ClientGemini
+FacadeAnalyse --> ConstructeurRequeteIA
+FacadeAnalyse --> TicketAnalyzer
+FacadeAnalyse ..> AnalyseIA : valide / persiste
+}
+package "Factory Method / Observer" {
+abstract class CreateurNotification {
+ +creerPourEvenement()
+ {abstract} #fabriquer() : Notification
+}
+class CreateurNotificationCreation
+class CreateurNotificationCycleVie
+CreateurNotification <|-- CreateurNotificationCreation
+CreateurNotification <|-- CreateurNotificationCycleVie
+CreateurNotification ..> Notification : produit
+interface ObservateurEvenement {
+ +surEvenement()
+}
+class ObservateurAnalyse
+class ObservateurNotification
+class DiffuseurEvenements {
+ +publier()
+}
+ObservateurEvenement <|.. ObservateurAnalyse
+ObservateurEvenement <|.. ObservateurNotification
+DiffuseurEvenements --> "0..*" ObservateurEvenement
+ObservateurAnalyse ..> FacadeAnalyse : signale travail persistant
+ObservateurNotification --> CreateurNotification
+}
+note bottom of Ticket
+Oracle valide les transitions sous verrou.
+Catégorie et priorité requises avant affectation.
+end note
+note bottom of Utilisateur
+TECHNICIAN : une spécialisation obligatoire.
+Autres rôles : aucune.
+end note
+note bottom of AnalyseIA
+Création atomique avec le ticket.
+Noms de classes, signatures et multiplicités
+non explicitement fixées : propositions à valider.
+end note
+@enduml

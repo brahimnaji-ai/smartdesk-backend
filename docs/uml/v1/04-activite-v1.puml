@@ -1,0 +1,47 @@
+@startuml
+title SmartDesk | Activité | v1
+footer SmartDesk - Référence UML v1 (provisoire)
+skinparam shadowing false
+skinparam backgroundColor white
+start
+partition "Employé" {
+ :Soumettre les informations du ticket;
+}
+partition SmartDesk {
+ :Valider la demande et les autorisations;
+ if (Valide ?) then (oui)
+  :Créer le ticket OUVERT et son historique;
+ else (non)
+  :Retourner une erreur de validation;
+  stop
+ endif
+}
+partition "Administrateur" {
+ :Affecter un technicien;
+}
+repeat
+ partition "Technicien" {
+  :Démarrer ou reprendre le traitement;
+  :Analyser le ticket;
+  if (Assistance IA demandée ?) then (oui)
+   partition SmartDesk {
+    :Demander une analyse IA;
+    if (Fournisseur disponible ?) then (oui)
+     :Enregistrer l’analyse;
+    else (non)
+     :Signaler l’échec de l’IA sans bloquer le traitement;
+    endif
+   }
+  endif
+  :Résoudre un ticket;
+ }
+ partition "Employé" {
+  :Examiner la résolution;
+ }
+repeat while (Rouvrir ?) is (oui) not (non)
+partition "Employé" {
+ :Fermer un ticket;
+}
+stop
+
+@enduml

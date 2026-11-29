@@ -1,0 +1,44 @@
+@startuml
+title SmartDesk — sequence — v2
+actor "Employé" as E
+actor Administrateur as A
+actor Technicien as T
+participant "API / services Spring" as S
+database Oracle as O
+participant "Worker Spring / FacadeAnalyse" as W
+participant Gemini as G
+participant "Oracle Scheduler" as J
+E -> S : créer(ticket)
+S -> O : transaction : ticket OPEN + analyse PENDING
+O --> S : succès
+S --> E : ticket créé
+par Analyse indépendante
+ W -> O : réclamer analyse / PROCESSING
+ W -> G : requête structurée (hors transaction)
+ G --> W : réponse ou erreur
+ W -> O : valider puis stocker résultat\nou PENDING / FAILED selon tentatives
+else Traitement métier
+ A -> S : classifier puis affecter manuellement
+ S -> O : classification puis procédure protégée\n(vérifier éligibilité sous verrou)
+ O --> S : ASSIGNED + historique
+ T -> S : démarrer
+ S -> O : procédure démarrer / IN_PROGRESS
+ loop Résolution et réponse éventuelle
+ T -> S : résoudre(solution)
+ S -> O : procédure résoudre / RESOLVED\nréinitialiser délai
+ alt Acceptation
+ E -> S : accepter
+ S -> O : clôturer / CLOSED
+ else Rejet motivé
+ E -> S : rejeter(motif)
+ S -> O : rejeter / IN_PROGRESS, même technicien
+ else Absence de réponse après 7 jours
+ J -> O : vérifier RESOLVED et délai sous verrou\nclôturer + historique + notifications
+ end
+ end
+end
+note over S,O
+Java orchestre les transactions ; Oracle valide.
+Notifications Java selon événements ; notifications du job par Oracle.
+end note
+@enduml

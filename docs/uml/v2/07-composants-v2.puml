@@ -1,0 +1,60 @@
+@startuml
+title SmartDesk — composants — v2
+skinparam componentStyle uml2
+component "Client Swagger UI / Postman" as C
+package "Backend Spring Boot / Java 25" {
+component "ticket" as T
+component "user" as U
+component "category" as CA
+component "analysis" as A
+component "notification" as N
+component "reporting" as R
+component "security" as S
+component "shared" as SH
+component "Spring Data JPA" as JPA
+component "Spring JDBC" as JDBC
+component "Flyway (compte OWNER)" as F
+component "Actuator" as H
+component "REST API" as API
+}
+database "Oracle 26ai Free" as O {
+ component "Tables / contraintes" as DB
+ component "Packages PL/SQL / vues" as PL
+ component "Triggers / historique" as TR
+ component "DBMS_SCHEDULER" as JOB
+}
+cloud "Gemini API" as G
+C --> API : HTTP
+API --> S : session / RBAC / CSRF
+API --> T
+API --> U
+API --> CA
+API --> A
+API --> N
+API --> R
+T ..> A : événement création
+T ..> N : événements cycle de vie
+T --> JPA
+T --> JDBC
+U --> JDBC
+U --> JPA
+CA --> JDBC
+CA --> JPA
+A --> JPA
+N --> JPA
+R --> JDBC
+A --> G : HTTPS / TicketAnalyzer
+JPA --> DB : compte APP
+JDBC --> PL : EXECUTE / lectures
+PL --> DB
+DB ..> TR : modifications
+TR --> DB : historique
+JOB --> PL : clôture
+JOB --> DB : notifications
+F --> O : migrations versionnées
+H ..> O : santé
+note bottom of SH
+Exceptions et composants communs.
+Dépendances intermodules détaillées à valider ; pas de cycles.
+end note
+@enduml

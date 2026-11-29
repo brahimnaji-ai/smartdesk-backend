@@ -1,0 +1,49 @@
+package ai.brahim.smartdesk;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.env.YamlPropertySourceLoader;
+import org.springframework.core.env.PropertySource;
+import org.springframework.core.io.ClassPathResource;
+
+import java.io.IOException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class SmartdeskApplicationTests {
+
+    private static PropertySource<?> applicationProperties;
+
+    @BeforeAll
+    static void loadApplicationProperties() throws IOException {
+        applicationProperties = new YamlPropertySourceLoader()
+                .load("application", new ClassPathResource("application.yaml"))
+                .getFirst();
+    }
+
+    @Test
+    void datasourceUsesOraclePdbAndEnvironmentSuppliedCredentials() {
+        assertEquals(
+                "${SMARTDESK_DATABASE_URL:jdbc:oracle:thin:@//localhost:1521/FREEPDB1}",
+                applicationProperties.getProperty("spring.datasource.url"));
+        assertEquals("${SMARTDESK_APP_PASSWORD}",
+                applicationProperties.getProperty("spring.datasource.password"));
+        assertEquals("oracle.jdbc.OracleDriver",
+                applicationProperties.getProperty("spring.datasource.driver-class-name"));
+    }
+
+    @Test
+    void jpaValidatesSchemaAndFlywayUsesOwnerAccount() {
+        assertEquals("validate", applicationProperties.getProperty("spring.jpa.hibernate.ddl-auto"));
+        assertEquals("SMARTDESK_OWNER", applicationProperties.getProperty("spring.flyway.user"));
+        assertEquals("${SMARTDESK_FLYWAY_PASSWORD:${SMARTDESK_OWNER_PASSWORD}}",
+                applicationProperties.getProperty("spring.flyway.password"));
+        assertEquals("false", applicationProperties.getProperty("spring.flyway.create-schemas"));
+    }
+
+    @Test
+    void actuatorExposesOnlyHealthEndpoint() {
+        assertEquals("health", applicationProperties.getProperty("management.endpoints.web.exposure.include"));
+        assertEquals("true", applicationProperties.getProperty("management.endpoint.health.probes.enabled"));
+    }
+}

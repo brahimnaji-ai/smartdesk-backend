@@ -1,0 +1,32 @@
+@startuml
+title SmartDesk — deploiement — v2
+node "Poste client" as C {
+ artifact "Swagger UI / Postman" as CL
+}
+node "Hôte Docker" as HOST {
+ frame "Réseau Docker Compose" {
+ node "smartdesk-api" as API <<container>> {
+ artifact "JAR Spring Boot / Java 25" as JAR
+ }
+ node "oracle-db" as ORA <<container>> {
+ database "CDB / FREEPDB1\nSMARTDESK_DATA" as DB
+ }
+ }
+ storage "Volume persistant Oracle" as V
+}
+cloud "Gemini API" as G
+node "GitHub Actions / GHCR" as CI
+CL --> API : REST / HTTPS en production
+API --> ORA : JDBC / 1521\nSMARTDESK_APP (runtime)
+API --> G : HTTPS
+ORA -- V : données persistantes
+CI ..> API : image GHCR\ndéploiement manuel
+note right of ORA
+Listener accessible localement pour administration.
+SMARTDESK_OWNER : migrations et objets.
+end note
+note bottom of HOST
+Deux conteneurs uniquement.
+Versions d'images à épingler après vérification.
+end note
+@enduml

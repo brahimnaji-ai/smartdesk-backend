@@ -1,0 +1,39 @@
+@startuml
+title SmartDesk | Cas d’utilisation | v1
+footer SmartDesk - Référence UML v1 (provisoire)
+skinparam shadowing false
+skinparam backgroundColor white
+left to right direction
+actor "Employé" as E
+actor Technicien as T
+actor Administrateur as A
+actor "Fournisseur IA" as AI
+rectangle SmartDesk {
+ usecase "Créer un ticket" as C
+ usecase "Consulter ses tickets" as V
+ usecase "Ajouter un commentaire" as M
+ usecase "Affecter un ticket" as AS
+ usecase "Traiter un ticket" as P
+ usecase "Résoudre un ticket" as R
+ usecase "Fermer un ticket" as CL
+ usecase "Rouvrir un ticket" as RE
+ usecase "Gérer les utilisateurs et les catégories" as U
+ usecase "Demander une analyse IA" as AN
+ usecase "Consulter l’historique du ticket" as H
+}
+E -- C
+E -- V
+E -- M
+E -- CL
+E -- RE
+T -- P
+T -- R
+T -- M
+T -- AN
+T -- H
+A -- AS
+A -- U
+A -- H
+AI -- AN
+
+@enduml

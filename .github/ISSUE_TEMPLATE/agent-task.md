@@ -1,58 +1,53 @@
 ---
 name: Agent Task
-about: Implementation task for Codex
-title: ""
+about: A bounded, implementation-ready task for Codex
+title: "[Implementation] "
 labels: "agent:ready"
 assignees: ""
 ---
 
 ## Objective
 
-Describe the expected outcome.
+Describe one concrete outcome. Keep this issue to one bounded implementation slice in the seven-day, approximately 14-issue plan.
 
-## Context & References
+## Context and requirement references
 
-- Relevant requirements and decisions.
-- Architecture documentation.
-- UML diagrams.
-- Related issues.
+- Cahier des charges: section / requirement / decision (for example, `D-020`).
+- Related docs or UML: `docs/...`
+- Related issue(s): `#...` or `None`
 
-## Implementation Tasks
+## Implementation tasks
 
-- [ ] Task 1
-- [ ] Task 2
-- [ ] Task 3
+- [ ] ...
+- [ ] ...
 
-## Technical Constraints
+## Technical constraints
 
-- Follow `AGENTS.md`.
-- Respect the frozen cahier des charges.
-- Do not introduce unrelated changes.
+- Follow `AGENTS.md` and the frozen specification; preserve the modular monolith and approved stack.
+- Respect applicable architecture, database, security, and coding rules from the references above.
+- Do not expand scope, add unapproved dependencies, or modify unrelated files.
 
 ## Dependencies
 
-- Required issues or prerequisites.
+- Required issue(s) or prerequisite(s), with status: `#...` / `None`
 
-## Out of Scope
+## Out of scope
 
-- Explicitly excluded changes.
+- Explicit exclusions for this issue.
 
-## Acceptance Criteria
+## Acceptance criteria
 
-- [ ] Expected functionality implemented.
-- [ ] Business and architectural rules respected.
-- [ ] Relevant tests pass.
-- [ ] Documentation updated where necessary.
+- [ ] Observable, testable completion conditions.
+- [ ] Relevant tests and documentation are updated.
 
-## Validation
+## Validation commands
 
-Run `./mvnw clean verify`.
-
-Document any additional validation commands.
+- Windows: `.\mvnw.cmd clean verify`
+- Linux/macOS: `./mvnw clean verify`
+- Additional or manual Oracle / REST checks, if applicable: `...`
 
 ## Deliverables
 
-- Implementation.
-- Tests.
-- Relevant documentation.
-- Validation results and known limitations.
+- Code and relevant tests.
+- Documentation or migration updates, if required.
+- Validation results and any unexecuted checks or known limitations.
