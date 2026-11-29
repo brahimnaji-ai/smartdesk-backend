@@ -221,23 +221,17 @@ The following object names are indicative, as defined in the specification.
 - RMAN backup and restoration demonstration.
 - Data Pump export/import demonstration.
 
-## 11. Pending Design Decisions
+## 11. Open implementation questions deferred to later issues
 
-The following details are not yet finalized:
+Issue #2's physical model, identity strategy, lengths, defaults, event identifiers, seed rows, indexes, and OWNER/APP grants are approved in [`issue-2-schema-proposal.md`](issue-2-schema-proposal.md) and implemented in the Flyway baseline. Actual-instance Oracle verification remains a deployment prerequisite. The following behavioral details belong to later issues:
 
-- Exact attributes and cardinalities.
-- Physical column types and lengths.
-- Primary key generation strategy.
 - Employee deactivation and emergency suspension rules.
 - Classification changes after assignment.
 - Java/Oracle notification consistency.
-- Audit identifiers.
 - AI worker execution timeout and recovery details.
 - Detailed locking strategy.
-- Detailed Oracle privileges.
-- Compatible dependency and database image versions.
 
-These decisions must be validated before implementing the corresponding GitHub issues.
+Resolve these details within their corresponding issues before implementing those behaviors.
 
 ## 12. References
 

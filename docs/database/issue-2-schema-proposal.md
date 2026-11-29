@@ -2,7 +2,7 @@
 
 **Status:** Corrected proposal approved for issue #2 implementation.
 **Authority:** Frozen Cahier des charges v2.0, especially ��02-06 and ��08-13; `AGENTS.md`; current `docs/database/schema.md`; UML2 v2 class model.
-**Decision rule:** Items marked **Validated** are requirements from the frozen specification. Items marked **Proposed** are recommendations for approval, not settled requirements.
+**Decision rule:** **Validated** marks requirements from the frozen specification. **Approved design** marks physical choices approved for issue #2; those choices are not claims that the specification dictated their exact implementation.
 
 ## 1. Scope and design principles
 
@@ -11,7 +11,7 @@ This proposal defines the conceptual, logical, and Oracle physical models for th
 - **Validated:** target a normalized relational model (3NF); use Oracle AI Database 26ai, PDB `FREEPDB1`, tablespace `SMARTDESK_DATA`, JPA for ordinary persistence, JDBC for protected PL/SQL operations, and Flyway for immutable versioned schema migrations.
 - **Validated:** Oracle constraints enforce row-level integrity. Oracle packages remain authoritative for protected state transitions, assignment, deactivation and specialization changes, and other cross-row rules.
 - **Validated:** `SMARTDESK_OWNER` owns schema objects and runs migrations. `SMARTDESK_APP` is the restricted runtime account; it must have no DDL privileges and must not directly update protected attributes.
-- **Proposed:** use unquoted uppercase Oracle identifiers, `NUMBER(19)` identity primary keys, explicit named constraints, no `ON DELETE CASCADE`, and `TIMESTAMP(6) WITH TIME ZONE` for event times.
+- **Approved design:** use unquoted uppercase Oracle identifiers, `NUMBER(19)` identity primary keys, explicit named constraints, no `ON DELETE CASCADE`, and `TIMESTAMP(6) WITH TIME ZONE` for event times.
 
 ## 2. Validated requirements from the frozen specification
 
@@ -34,7 +34,7 @@ This proposal defines the conceptual, logical, and Oracle physical models for th
 
 ### 3.1 Entities and validated business attributes
 
-The entity names and responsibilities below are validated. Exact attribute names, lengths, and some multiplicities remain proposals because �12 explicitly leaves them open.
+The entity names and responsibilities below are validated. Where �12 left exact attributes, lengths, or inverse multiplicities open, this proposal records the approved design choice separately from the source requirement.
 
 | Entity | Validated information |
 |---|---|
@@ -380,7 +380,7 @@ Issue #2 implements schema, grants, migrations, seeds, JPA metadata mappings and
 
 The approved model is implemented with immutable versioned migrations in this order:
 
-1. `V1__create_core_schema.sql`: seven tables, keys, checks and indexes.
+1. `V1__create_smartdesk_schema.sql`: seven tables, keys, checks and indexes.
 2. `V2__seed_initial_categories.sql`: insert the six validated initial category codes, using the code as the initial display name.
 3. Later issues add PL/SQL packages, triggers and Scheduler objects in new migrations; never edit an applied migration.
 
