@@ -1,0 +1,33 @@
+@startuml
+title SmartDesk | Composants | v1
+footer SmartDesk - Référence UML v1 (provisoire)
+skinparam shadowing false
+skinparam backgroundColor white
+component "API REST" as API
+component "Authentification / Autorisation" as SEC
+component "Application Ticket / Façade" as APP
+component "Domaine Ticket / État / Constructeur" as DOM
+component "Stratégie d’affectation" as AS
+component "Intégration IA" as AI
+component "Adaptateur de persistance" as P
+component "Journalisation / Actuator" as OBS
+interface "DepotTicket" as IR
+interface "AnalyseurIA" as IA
+database "Oracle AI Database 26ai Free" as DB
+cloud "Gemini API" as G
+API --> SEC
+API --> APP
+APP --> DOM
+APP --> AS
+APP ..> IR
+P - IR
+APP ..> IA
+AI - IA
+P --> DB : JDBC / SQL / PL/SQL
+AI --> G : HTTPS
+API ..> OBS
+APP ..> OBS
+P ..> OBS
+AI ..> OBS
+
+@enduml

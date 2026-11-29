@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: smartdesk
+  datasource:
+    url: ${SMARTDESK_DATABASE_URL:jdbc:oracle:thin:@//localhost:1521/FREEPDB1}
+    username: ${SMARTDESK_APP_USERNAME:SMARTDESK_APP}
+    password: ${SMARTDESK_APP_PASSWORD}
+    driver-class-name: oracle.jdbc.OracleDriver
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: SMARTDESK_OWNER
+  flyway:
+    enabled: true
+    url: ${SMARTDESK_FLYWAY_URL:${SMARTDESK_DATABASE_URL:jdbc:oracle:thin:@//localhost:1521/FREEPDB1}}
+    user: SMARTDESK_OWNER
+    password: ${SMARTDESK_FLYWAY_PASSWORD:${SMARTDESK_OWNER_PASSWORD}}
+    default-schema: SMARTDESK_OWNER
+    schemas: SMARTDESK_OWNER
+    create-schemas: false
+    locations: classpath:db/migration
+server:
+  address: 0.0.0.0
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true

@@ -1,0 +1,19 @@
+@startuml
+title SmartDesk — etats transitions — v2\n[*] --> OPEN : création / employé
+OPEN --> ASSIGNED : affecter / admin\n[catégorie et priorité définies, technicien éligible]
+ASSIGNED --> IN_PROGRESS : démarrer / technicien affecté
+ASSIGNED --> ASSIGNED : réaffecter / admin\n[autre technicien éligible, motif]
+IN_PROGRESS --> ASSIGNED : réaffecter / admin\n[autre technicien éligible, motif]
+IN_PROGRESS --> RESOLVED : résoudre / technicien affecté\n[solution écrite] / réinitialiser délai
+RESOLVED --> CLOSED : accepter / employé propriétaire
+RESOLVED --> IN_PROGRESS : rejeter / employé propriétaire\n[motif] / conserver technicien
+RESOLVED --> CLOSED : job quotidien Oracle\n[7 jours écoulés et toujours RESOLVED sous verrou]
+CLOSED --> [*]
+note right of CLOSED
+État définitif ; aucun commentaire ajouté.
+end note
+note bottom of ASSIGNED
+Transitions et affectations historisées.
+Toute transition non prévue est rejetée.
+end note
+@enduml

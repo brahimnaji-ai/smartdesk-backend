@@ -1,0 +1,28 @@
+@startuml
+title SmartDesk | Déploiement | v1
+footer SmartDesk - Référence UML v1 (provisoire)
+skinparam shadowing false
+skinparam backgroundColor white
+node "Poste client" as Client {
+ artifact "Postman / client HTTP" as HTTP
+}
+node "Hôte Docker" as Host {
+ node "Conteneur applicatif" as App {
+  artifact "smartdesk-backend.jar" as Jar
+ }
+ node "Conteneur Oracle" as Ora {
+  database "Oracle AI Database 26ai Free" as DB
+ }
+ storage "Volume de données persistant" as Vol
+ Ora -- Vol
+}
+cloud "Gemini API" as Gemini
+node "Exécuteur GitHub Actions" as CI
+node "GitHub Container Registry" as GHCR
+HTTP --> App : HTTP REST
+App --> Ora : JDBC / réseau Docker privé
+App --> Gemini : HTTPS
+CI --> GHCR : publier l’image
+Host ..> GHCR : récupérer l’image
+
+@enduml

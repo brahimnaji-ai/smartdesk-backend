@@ -1,0 +1,26 @@
+@startuml
+title SmartDesk — communication — v2
+left to right direction
+object "employé : Employé" as E
+object "controleur : TicketController" as C
+object "service : TicketService" as S
+object "stockage : Oracle" as O
+object "diffuseur : DiffuseurEvenements" as D
+object "observateurIA : ObservateurAnalyse" as I
+object "observateurNotif : ObservateurNotification" as N
+object "createur : CreateurNotificationCreation" as F
+E --> C : 1 : créer(titre, description)
+C --> S : 1.1 : créerTicket()
+S --> O : 1.2 : enregistrer ticket OPEN\n+ analyse PENDING atomiquement
+S --> D : 1.3 : publier création
+D --> I : 1.3.1 : signaler travail disponible
+D --> N : 1.3.2 : notifier création
+N --> F : 1.3.2.1 : créerPourEvenement()
+N --> O : 1.3.2.2 : persister notifications
+C --> E : 1.4 : résultat
+note bottom of D
+Scénario de création ; ordre et noms proposés.
+Frontière transactionnelle des notifications à valider.
+L'analyse est reprise par le worker persistant.
+end note
+@enduml

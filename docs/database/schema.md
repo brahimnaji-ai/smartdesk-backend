@@ -1,0 +1,246 @@
+# SmartDesk — Database Schema
+
+**Version:** 1.0 — Draft  
+**Source of truth:** Cahier des charges v2.0 — D-001 to D-034
+
+## 1. Database Technology
+
+- Oracle AI Database 26ai Free.
+- CDB/PDB architecture.
+- PDB service: `FREEPDB1`.
+- Listener port: `1521`.
+- Tablespace: `SMARTDESK_DATA`.
+- Docker deployment with persistent storage.
+- Spring Data JPA and Spring JDBC.
+- Flyway for versioned database migrations.
+
+## 2. Relational Model
+
+The database contains seven main tables, targeting Third Normal Form (3NF).
+
+| Table | Main data and responsibilities |
+|---|---|
+| `USERS` | Identity, email, password hash, role, activation and specialization |
+| `CATEGORIES` | Unique code, name and activation status |
+| `TICKETS` | Owner, optional technician, optional category, title, description, priority, status, solution and dates |
+| `TICKET_HISTORY` | Ticket, event type, author or system origin, previous and new states, previous and new technicians, reason and date |
+| `COMMENTS` | Ticket, author, textual content and date |
+| `AI_ANALYSES` | Unique ticket reference, analysis state, attempts, dates, recommendations and optional error |
+| `NOTIFICATIONS` | Recipient, ticket, event, message, read status and date |
+
+Exact column names, data types, lengths and physical constraints remain to be designed.
+
+## 3. Relationships
+
+- Each ticket belongs to exactly one employee.
+- Each ticket has at most one currently assigned technician.
+- Each ticket references at most one official category, mandatory before assignment.
+- Each technician references exactly one specialization through `CATEGORIES`.
+- Employees and administrators have no specialization.
+- Each ticket has exactly one current AI analysis.
+- Each comment references a ticket and an author.
+- Each history entry references a ticket and records an author or system origin.
+- Each notification references a ticket and a recipient.
+
+Exact cardinalities must be formalized in the conceptual and logical data models.
+
+## 4. Business Values
+
+### User Roles
+
+- `EMPLOYEE`
+- `TECHNICIAN`
+- `ADMIN`
+
+### Ticket Statuses
+
+- `OPEN`
+- `ASSIGNED`
+- `IN_PROGRESS`
+- `RESOLVED`
+- `CLOSED`
+
+### Ticket Priorities
+
+- `LOW`
+- `MEDIUM`
+- `HIGH`
+- `CRITICAL`
+
+### AI Analysis Statuses
+
+- `PENDING`
+- `PROCESSING`
+- `COMPLETED`
+- `FAILED`
+
+### Notification Statuses
+
+- `READ`
+- `UNREAD`
+
+### Initial Categories
+
+- `NETWORK`
+- `SOFTWARE`
+- `HARDWARE`
+- `DATABASE`
+- `ACCESS`
+- `OTHER`
+
+## 5. Integrity and Business Rules
+
+### Users and Categories
+
+- User email addresses must be unique.
+- Category codes must be unique.
+- Accounts and categories must not be physically deleted.
+- Technician deactivation or specialization changes are prohibited while the technician has non-closed assigned tickets.
+- Inactive categories cannot be used for new classifications or specializations.
+- Category deactivation is prohibited when active technicians or non-closed tickets depend on it.
+
+### Tickets
+
+- Initial status is `OPEN`.
+- Official category and priority are mandatory before assignment.
+- Assigned technicians must be active and have a compatible specialization.
+- Reassignment requires a different technician and a reason.
+- Resolution requires a written solution.
+- Rejection requires a reason and preserves the assigned technician.
+- `CLOSED` is a terminal state.
+- Automatic closure occurs after seven days without an employee response following resolution.
+- The closure deadline restarts after each resolution.
+
+### Comments and History
+
+- Comments are immutable.
+- Comments cannot be added to closed tickets.
+- Comments do not modify ticket status.
+- State transitions and assignment changes must be recorded.
+- History must preserve previous and new assignments.
+- History must be protected against unauthorized modifications.
+
+### AI Analyses
+
+- Ticket creation and creation of its `PENDING` analysis are atomic.
+- One current analysis per ticket.
+- Maximum three attempts for temporary failures.
+- Interrupted executions must be recoverable.
+- AI recommendations remain separate from official classification values.
+- Gemini calls execute outside Oracle transactions.
+
+### Notifications
+
+- Notifications are persistent and linked to tickets.
+- Notifications are accessible only to their recipients.
+- Oracle generates automatic closure notifications.
+- Email and WebSocket delivery are excluded.
+
+### Technician Workload
+
+- Workload is calculated dynamically.
+- Only `ASSIGNED` and `IN_PROGRESS` tickets contribute to active workload.
+- No stored workload counter or maximum workload limit.
+
+## 6. Oracle PL/SQL Objects
+
+The following object names are indicative, as defined in the specification.
+
+| Object | Responsibility |
+|---|---|
+| `PKG_TICKET_MANAGEMENT` | Assignment, reassignment, start, resolution, rejection and closure |
+| `PKG_USER_MANAGEMENT` | Account deactivation, specialization changes and dependency checks |
+| Category procedure | Dependency validation before category deactivation |
+| Functions, cursors and views | Workload, non-closed tickets, resolution duration and reporting |
+| Triggers | State transition and assignment history |
+| `DBMS_SCHEDULER` | Daily automatic closure and associated notifications |
+
+## 7. Oracle Accounts and Privileges
+
+| Account | Responsibility |
+|---|---|
+| DBA | Tablespace, accounts, roles, privileges, administration and backups |
+| `SMARTDESK_OWNER` | Schema ownership, Flyway migrations and database objects |
+| `SMARTDESK_APP` | Restricted runtime access |
+
+### Security Rules
+
+- Runtime connections must not use `SYS` or `SYSTEM`.
+- Runtime access must not permit DDL operations.
+- Protected attributes must not be directly modified by the runtime account.
+- Protected operations must be executed through authorized PL/SQL packages.
+- Database credentials must remain outside Git.
+- Oracle accounts are independent of business user accounts.
+
+## 8. Persistence and Transactions
+
+- Use JPA for reads and ordinary persistence.
+- Use Spring JDBC for protected PL/SQL operations and specific reports.
+- Use the same application datasource with coordinated transactions.
+- Java orchestrates application transactions.
+- Oracle performs authoritative validations and atomic updates.
+- Application procedures must not commit transactions prematurely.
+- Oracle Scheduler jobs manage their own transactions.
+- Concurrent operations must use a consistent locking strategy.
+- Revalidate protected data under lock.
+- Synchronize the JPA persistence context after PL/SQL modifications.
+- Translate Oracle errors into explicit business exceptions.
+
+## 9. Schema Management
+
+- Target Third Normal Form (3NF).
+- Define primary keys, foreign keys, unique constraints and check constraints.
+- Use CLOB for long textual content.
+- Define explicit temporal attributes.
+- Justify database indexes.
+- Separate Oracle administration scripts from Flyway migrations.
+- Applied migrations must remain immutable.
+- Configure Hibernate with `ddl-auto: validate`.
+- Automatic ORM schema generation is prohibited.
+
+## 10. Database Deliverables
+
+- Conceptual Data Model (MCD).
+- Logical Data Model (MLD).
+- Physical Data Model (MPD Oracle).
+- DDL and DML scripts.
+- Demonstration data.
+- Administration scripts.
+- Flyway migrations.
+- PL/SQL packages, procedures, functions, cursors, views and triggers.
+- Oracle Scheduler job.
+- Manual SQL test scripts.
+- Data dictionary, auditing and monitoring documentation.
+- RMAN backup and restoration demonstration.
+- Data Pump export/import demonstration.
+
+## 11. Pending Design Decisions
+
+The following details are not yet finalized:
+
+- Exact attributes and cardinalities.
+- Physical column types and lengths.
+- Primary key generation strategy.
+- Employee deactivation and emergency suspension rules.
+- Classification changes after assignment.
+- Java/Oracle notification consistency.
+- Audit identifiers.
+- AI worker execution timeout and recovery details.
+- Detailed locking strategy.
+- Detailed Oracle privileges.
+- Compatible dependency and database image versions.
+
+These decisions must be validated before implementing the corresponding GitHub issues.
+
+## 12. References
+
+Cahier des charges v2.0:
+
+- Section 04 — Business rules and lifecycle.
+- Section 05 — Additional business rules.
+- Section 06 — AI and notifications.
+- Section 08 — Oracle design and administration.
+- Section 09 — Oracle administration and transactions.
+- Section 10 — Technical architecture and security.
+- Section 12 — Acceptance criteria and scope.
+- Section 13 — Validated decisions.

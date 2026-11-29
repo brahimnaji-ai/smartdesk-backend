@@ -1,0 +1,47 @@
+@startuml
+title SmartDesk — activite — v2
+start
+partition "Employé" {
+ :Déclarer titre et description;
+}
+partition "Backend" {
+ :Créer ticket OPEN et analyse PENDING
+dans une même transaction;
+ :Notifier les administrateurs concernés;
+}
+fork
+ partition "Worker Spring" {
+ :Reprendre analyse persistante;
+ :Appeler Gemini hors transaction;
+ :Valider et enregistrer le résultat
+ou gérer échec / nouvelle tentative;
+ }
+fork again
+ partition "Administrateur" {
+ :Classifier officiellement le ticket;
+ :Consulter techniciens éligibles et charge;
+ :Affecter manuellement;
+ }
+ repeat
+ partition "Technicien" {
+ :Démarrer si ASSIGNED;
+ :Traiter et enregistrer la solution;
+ }
+ partition "Employé / Oracle" {
+ :Attendre réponse ou échéance de 7 jours;
+ if (Rejet valide ?) then (oui)
+ :Enregistrer motif, conserver technicien; 
+ :Revenir IN_PROGRESS;
+ else (non)
+ :Clôturer par acceptation ou job éligible;
+ endif
+ }
+ repeat while (Ticket IN_PROGRESS après rejet ?) is (oui) not (non)
+end fork
+stop
+legend bottom
+Vue nominale : réaffectation possible en ASSIGNED ou IN_PROGRESS.
+Le traitement métier n'attend pas l'analyse IA ; la jonction représente
+uniquement la fin des deux branches de ce scénario illustratif.
+endlegend
+@enduml

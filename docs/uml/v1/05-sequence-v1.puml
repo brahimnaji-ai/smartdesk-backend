@@ -1,0 +1,40 @@
+@startuml
+title SmartDesk | Séquence | v1
+footer SmartDesk - Référence UML v1 (provisoire)
+skinparam shadowing false
+skinparam backgroundColor white
+actor "Employé" as E
+participant "ControleurTicket" as C
+participant "FacadeTicket" as F
+participant "ConstructeurTicket" as B
+participant "DepotTicket" as R
+database Oracle as DB
+E -> C : POST /tickets (détails)
+C -> C : authentifier / autoriser / valider
+alt Invalide ou non autorisé
+ C --> E : 400 / 401 / 403
+else Acceptée
+ C -> F : creerTicket(commande, demandeur)
+ F -> B : construire()
+ B --> F : ticket (OUVERT)
+ group Transaction
+  F -> R : enregistrer(ticket, historiqueInitial)
+  R -> DB : INSERT du ticket et de son historique
+  alt Persistance réussie
+   DB --> R : identifiant généré
+   R --> F : ticket enregistré
+  else Échec de la persistance
+   DB --> R : erreur / annulation de transaction
+   R --> F : exception de persistance
+  end
+ end
+ alt Enregistrement réussi
+  F --> C : réponse contenant le ticket
+  C --> E : 201 Created
+ else Échec
+  F --> C : erreur
+  C --> E : 5xx
+ end
+end
+
+@enduml
