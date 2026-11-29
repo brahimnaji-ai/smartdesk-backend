@@ -249,7 +249,7 @@ These checks enforce valid row shapes, not legal transitions or role/eligibility
 | `occurred_at` | `TIMESTAMP(6) WITH TIME ZONE` | No | `SYSTIMESTAMP` | Event time. |
 | `audit_context_id` | `VARCHAR2(36 CHAR)` | Yes | `NULL` | Correlates the history row to the transaction/request context set by the later auditing implementation. |
 
-**Proposed `event_type` values:** `CREATED`, `CLASSIFIED`, `ASSIGNED`, `REASSIGNED`, `STARTED`, `RESOLVED`, `REJECTED`, `RESOLUTION_ACCEPTED`, `AUTO_CLOSED`. The specification validates the underlying events but does not prescribe stored event codes. `CK_HISTORY_ACTOR_ORIGIN` enforces the user/system actor rule; status checks use the validated ticket state set. The owner-owned history trigger/package writes rows; APP has no direct `INSERT`, `UPDATE`, or `DELETE` privilege.
+**Approved `event_type` values:** `CREATED`, `CLASSIFIED`, `ASSIGNED`, `REASSIGNED`, `STARTED`, `RESOLVED`, `REJECTED`, `RESOLUTION_ACCEPTED`, `MANUALLY_CLOSED`, `AUTO_CLOSED`. The specification validates the underlying events but does not prescribe stored event codes. `CK_HISTORY_ACTOR_ORIGIN` enforces the user/system actor rule; status checks use the validated ticket state set. The owner-owned history trigger/package writes rows; APP has no direct `INSERT`, `UPDATE`, or `DELETE` privilege.
 
 ### 5.6 Table `COMMENTS`
 
@@ -415,6 +415,10 @@ The human approval authorizes implementation of the choices in this proposal. Ta
 | Technical enforcement of conditional rules | Put cross-row/state rules in definer-rights packages; keep CHECK/FK/UNIQUE constraints for row-local and referential facts. | Oracle CHECK constraints cannot safely implement cross-table role/category/active-ticket rules; �09 makes Oracle packages authoritative. |
 
 ## 12. Validation plan and current execution status
+
+Oracle 26ai documentation confirms SQL `BOOLEAN` support and `IS JSON` support for `CLOB` columns in check constraints. Ordinary check constraints cannot inspect the `solution` CLOB, so the non-empty solution rule belongs to `PKG_TICKET_MANAGEMENT`; the schema checks the resolution timestamp only. References: [Oracle 26ai SQL BOOLEAN](https://docs.oracle.com/en/database/oracle/oracle-database/26/nfcoa/all-nfg.html), [Oracle 26ai IS JSON](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/is-json-condition.html), [Oracle constraints and LOB restrictions](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/constraint.html).
+
+These documentation checks do not substitute for verification against the actual configured Oracle 26ai instance. The Docker Engine is inaccessible in the current environment, so the Oracle and Hibernate runs below remain outstanding.
 
 - Apply migrations to Oracle 26ai `FREEPDB1` using `SMARTDESK_OWNER`; verify all seven tables, constraints and indexes.
 - Re-run Flyway and verify it reports no pending migration and does not alter an applied file.
