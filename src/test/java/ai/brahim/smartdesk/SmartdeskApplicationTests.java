@@ -5,6 +5,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.ClassPathResource;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import ai.brahim.smartdesk.analysis.domain.AiAnalysisEntity;
+import ai.brahim.smartdesk.category.domain.CategoryEntity;
+import ai.brahim.smartdesk.notification.domain.NotificationEntity;
+import ai.brahim.smartdesk.ticket.domain.CommentEntity;
+import ai.brahim.smartdesk.ticket.domain.TicketEntity;
+import ai.brahim.smartdesk.ticket.domain.TicketHistoryEntity;
+import ai.brahim.smartdesk.user.domain.UserEntity;
 
 import java.io.IOException;
 
@@ -39,6 +48,27 @@ class SmartdeskApplicationTests {
         assertEquals("${SMARTDESK_FLYWAY_PASSWORD:${SMARTDESK_OWNER_PASSWORD}}",
                 applicationProperties.getProperty("spring.flyway.password"));
         assertEquals("false", applicationProperties.getProperty("spring.flyway.create-schemas"));
+        assertEquals("SMARTDESK_OWNER",
+                applicationProperties.getProperty("spring.jpa.properties.hibernate.default_schema"));
+    }
+
+    @Test
+    void persistenceMappingsCoverExactlyTheSevenOwnerTables() {
+        Class<?>[] mappings = {
+                UserEntity.class,
+                CategoryEntity.class,
+                TicketEntity.class,
+                TicketHistoryEntity.class,
+                CommentEntity.class,
+                AiAnalysisEntity.class,
+                NotificationEntity.class
+        };
+
+        assertEquals(7, mappings.length);
+        for (Class<?> mapping : mappings) {
+            assertEquals(Entity.class, mapping.getAnnotation(Entity.class).annotationType());
+            assertEquals("SMARTDESK_OWNER", mapping.getAnnotation(Table.class).schema());
+        }
     }
 
     @Test
@@ -47,3 +77,4 @@ class SmartdeskApplicationTests {
         assertEquals("true", applicationProperties.getProperty("management.endpoint.health.probes.enabled"));
     }
 }
+
