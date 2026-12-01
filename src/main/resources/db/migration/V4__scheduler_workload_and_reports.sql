@@ -13,6 +13,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_scheduler_maintenance AS
         v_resolved_at tickets.resolved_at%TYPE;
         v_owner_user_id tickets.owner_user_id%TYPE;
         v_technician_user_id tickets.assigned_technician_user_id%TYPE;
+        v_initial_owner_id tickets.owner_user_id%TYPE;
+        v_initial_technician_id tickets.assigned_technician_user_id%TYPE;
+        v_locked_user_id users.user_id%TYPE;
         v_event_id notifications.event_id%TYPE;
         v_guid_hex VARCHAR2(32);
         v_now TIMESTAMP WITH TIME ZONE;
@@ -23,13 +26,29 @@ CREATE OR REPLACE PACKAGE BODY pkg_scheduler_maintenance AS
              ORDER BY ticket_id
         ) LOOP
             BEGIN
+                -- Follow ADR-001's users-before-tickets order. This avoids a cycle
+                -- with account maintenance, which locks a user before dependent tickets.
+                SELECT owner_user_id, assigned_technician_user_id
+                  INTO v_initial_owner_id, v_initial_technician_id
+                  FROM tickets WHERE ticket_id = candidate.ticket_id;
+                FOR user_row IN (
+                    SELECT user_id FROM users
+                     WHERE user_id IN (v_initial_owner_id, v_initial_technician_id)
+                     ORDER BY user_id
+                ) LOOP
+                    SELECT user_id INTO v_locked_user_id FROM users
+                     WHERE user_id = user_row.user_id FOR UPDATE WAIT 5;
+                END LOOP;
+
                 SELECT status, resolved_at, owner_user_id, assigned_technician_user_id
                   INTO v_status, v_resolved_at, v_owner_user_id, v_technician_user_id
                   FROM tickets WHERE ticket_id = candidate.ticket_id FOR UPDATE WAIT 5;
 
                 -- Revalidate only after acquiring the row lock. A concurrent rejection
                 -- or re-resolution is therefore never overwritten by a stale cursor row.
-                IF v_status = 'RESOLVED' AND v_resolved_at <= v_cutoff THEN
+                IF v_status = 'RESOLVED' AND v_resolved_at <= v_cutoff
+                   AND v_owner_user_id = v_initial_owner_id
+                   AND v_technician_user_id = v_initial_technician_id THEN
                     v_now := SYSTIMESTAMP;
                     v_guid_hex := RAWTOHEX(SYS_GUID());
                     v_event_id := LOWER(SUBSTR(v_guid_hex, 1, 8) || '-' ||
