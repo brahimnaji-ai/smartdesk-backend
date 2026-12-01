@@ -1,7 +1,7 @@
-# SmartDesk — Database Schema
+# SmartDesk - Database Schema
 
-**Version:** 1.0 — Draft  
-**Source of truth:** Cahier des charges v2.0 — D-001 to D-034
+**Version:** 2.0 - Approved implementation baseline
+**Source of truth:** Cahier des charges v2.0 - D-001 to D-034
 
 ## 1. Database Technology
 
@@ -28,7 +28,7 @@ The database contains seven main tables, targeting Third Normal Form (3NF).
 | `AI_ANALYSES` | Unique ticket reference, analysis state, attempts, dates, recommendations and optional error |
 | `NOTIFICATIONS` | Recipient, ticket, event, message, read status and date |
 
-Exact column names, data types, lengths and physical constraints remain to be designed.
+The approved MCD/MLD/MPD, exact columns, Oracle types, lengths, constraints, index rationale, and privilege matrix are documented in [`issue-2-schema-proposal.md`](issue-2-schema-proposal.md). The Flyway baseline is implemented in `src/main/resources/db/migration/`.
 
 ## 3. Relationships
 
@@ -108,6 +108,8 @@ Exact cardinalities must be formalized in the conceptual and logical data models
 - Resolution requires a written solution.
 - Rejection requires a reason and preserves the assigned technician.
 - `CLOSED` is a terminal state.
+- `OPEN` tickets have no assigned technician; every state after `OPEN` requires one.
+- Rejecting a resolution clears `resolved_at`; a subsequent resolution sets a new timestamp.
 - Automatic closure occurs after seven days without an employee response following resolution.
 - The closure deadline restarts after each resolution.
 
@@ -115,6 +117,7 @@ Exact cardinalities must be formalized in the conceptual and logical data models
 
 - Comments are immutable.
 - Comments cannot be added to closed tickets.
+- Comment creation must lock and revalidate the ticket before insertion to serialize against concurrent closure; the business operation is deferred to its assigned issue.
 - Comments do not modify ticket status.
 - State transitions and assignment changes must be recorded.
 - History must preserve previous and new assignments.
@@ -126,6 +129,7 @@ Exact cardinalities must be formalized in the conceptual and logical data models
 - One current analysis per ticket.
 - Maximum three attempts for temporary failures.
 - Interrupted executions must be recoverable.
+- Worker updates must match the current attempt number and processing token atomically; stale updates affect no row.
 - AI recommendations remain separate from official classification values.
 - Gemini calls execute outside Oracle transactions.
 
@@ -134,6 +138,7 @@ Exact cardinalities must be formalized in the conceptual and logical data models
 - Notifications are persistent and linked to tickets.
 - Notifications are accessible only to their recipients.
 - Oracle generates automatic closure notifications.
+- Each notification event occurrence has a stable event UUID reused on retry; a unique `(event_id, recipient_user_id)` constraint deduplicates retries without suppressing repeated event types.
 - Email and WebSocket delivery are excluded.
 
 ### Technician Workload
@@ -168,6 +173,8 @@ The following object names are indicative, as defined in the specification.
 - Runtime connections must not use `SYS` or `SYSTEM`.
 - Runtime access must not permit DDL operations.
 - Protected attributes must not be directly modified by the runtime account.
+- Account creation uses `PKG_USER_MANAGEMENT` for role/specialization validation; ticket creation remains ordinary JPA persistence with employee-owner validation.
+- History auditing must write in the same transaction as the ticket mutation; no autonomous history transaction. Trigger and transaction-scoped audit context are deferred to issue #3.
 - Protected operations must be executed through authorized PL/SQL packages.
 - Database credentials must remain outside Git.
 - Oracle accounts are independent of business user accounts.
@@ -214,33 +221,28 @@ The following object names are indicative, as defined in the specification.
 - RMAN backup and restoration demonstration.
 - Data Pump export/import demonstration.
 
-## 11. Pending Design Decisions
+## 11. Open implementation questions deferred to later issues
 
-The following details are not yet finalized:
+Issue #2's physical model, identity strategy, lengths, defaults, event identifiers, seed rows, indexes, and OWNER/APP grants are approved in [`issue-2-schema-proposal.md`](issue-2-schema-proposal.md) and implemented in the Flyway baseline. Actual-instance Oracle verification remains a deployment prerequisite. The following behavioral details belong to later issues:
 
-- Exact attributes and cardinalities.
-- Physical column types and lengths.
-- Primary key generation strategy.
 - Employee deactivation and emergency suspension rules.
 - Classification changes after assignment.
 - Java/Oracle notification consistency.
-- Audit identifiers.
 - AI worker execution timeout and recovery details.
 - Detailed locking strategy.
-- Detailed Oracle privileges.
-- Compatible dependency and database image versions.
 
-These decisions must be validated before implementing the corresponding GitHub issues.
+Resolve these details within their corresponding issues before implementing those behaviors.
 
 ## 12. References
 
 Cahier des charges v2.0:
 
-- Section 04 — Business rules and lifecycle.
-- Section 05 — Additional business rules.
-- Section 06 — AI and notifications.
-- Section 08 — Oracle design and administration.
-- Section 09 — Oracle administration and transactions.
-- Section 10 — Technical architecture and security.
-- Section 12 — Acceptance criteria and scope.
-- Section 13 — Validated decisions.
+- Section 04 - Business rules and lifecycle.
+- Section 05 - Additional business rules.
+- Section 06 - AI and notifications.
+- Section 08 - Oracle design and administration.
+- Section 09 - Oracle administration and transactions.
+- Section 10 - Technical architecture and security.
+- Section 12 - Acceptance criteria and scope.
+- Section 13 - Validated decisions.
+
