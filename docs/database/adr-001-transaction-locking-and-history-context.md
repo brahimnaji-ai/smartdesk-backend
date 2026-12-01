@@ -21,7 +21,7 @@ Issue #3 requires protected operations to revalidate mutable eligibility while l
 - Contending operations wait for at most five seconds per row-lock attempt and then fail with a retryable business error.
 - Consistent ordering reduces deadlock risk; deadlocks remain possible from unrelated SQL and must still roll back.
 - The actor identity is validated against the relevant database role/ownership before package mutation. Since the application uses one shared Oracle login, this is application-attributed identity, not database-authenticated end-user identity.
-- System-origin ticket changes are reserved for a later Scheduler issue. This migration supports the history vocabulary but does not add Scheduler behavior.
+- The system-origin history path is used by issue #4's automatic closure Scheduler. Its ticket update, trigger-written history, and notifications commit atomically in the Scheduler-owned transaction.
 
 ## Validation
 
