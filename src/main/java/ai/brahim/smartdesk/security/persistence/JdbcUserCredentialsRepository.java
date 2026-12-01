@@ -20,6 +20,12 @@ public class JdbcUserCredentialsRepository implements UserCredentialsRepository 
              WHERE user_id = ? AND is_active = 'Y'
             """;
 
+    private static final String RESET_PASSWORD = """
+            UPDATE SMARTDESK_OWNER.USERS
+               SET password_hash = ?, must_change_password = 'Y'
+             WHERE user_id = ?
+            """;
+
     private final JdbcTemplate jdbcTemplate;
 
     public JdbcUserCredentialsRepository(JdbcTemplate jdbcTemplate) {
@@ -43,5 +49,9 @@ public class JdbcUserCredentialsRepository implements UserCredentialsRepository 
     public boolean updatePassword(Long userId, String passwordHash) {
         return jdbcTemplate.update(UPDATE_PASSWORD, passwordHash, userId) == 1;
     }
-}
 
+    @Override
+    public boolean resetPassword(Long userId, String passwordHash) {
+        return jdbcTemplate.update(RESET_PASSWORD, passwordHash, userId) == 1;
+    }
+}

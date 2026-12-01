@@ -34,5 +34,12 @@ public class UserEntity {
     private Long specializationCategoryId;
 
     protected UserEntity() { }
+
+    public Long getUserId() { return userId; }
+    public String getEmail() { return email; }
+    public String getRole() { return role; }
+    public String getActive() { return active; }
+    public String getMustChangePassword() { return mustChangePassword; }
+    public Long getSpecializationCategoryId() { return specializationCategoryId; }
 }
 
