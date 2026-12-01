@@ -160,7 +160,7 @@ The following object names are indicative, as defined in the specification.
 | `TRG_TICKET_HISTORY_AUDIT` | Same-transaction history for creation, state, assignment and classification changes |
 | `DBMS_SCHEDULER` | Daily automatic closure and associated notifications |
 
-Issue #3 implements the ticket, user and category packages, audit context and ticket history trigger in `V3__ticket_user_category_business_operations.sql`. The chosen row-lock hierarchy (category, user, ticket), five-second wait, `RESOURCE_BUSY` mapping and audit-context boundary are recorded in [`adr-001-transaction-locking-and-history-context.md`](adr-001-transaction-locking-and-history-context.md). Package procedures do not commit. Oracle 26ai instance validation is required before merge.
+Issue #3 implements the ticket, user and category packages, audit context and ticket history trigger in `V3__ticket_user_category_business_operations.sql`. Issue #4 adds the daily seven-day closure job, automatic closure notifications and reporting views in V4. The locking and audit-context boundary is recorded in [`adr-001-transaction-locking-and-history-context.md`](adr-001-transaction-locking-and-history-context.md); Scheduler/report semantics are in [`adr-002-scheduler-notifications-and-reporting.md`](adr-002-scheduler-notifications-and-reporting.md). Java business packages do not commit; the Scheduler entry point owns its transaction. Oracle 26ai instance validation is required before merge.
 
 ## 7. Oracle Accounts and Privileges
 
