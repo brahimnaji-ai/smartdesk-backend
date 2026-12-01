@@ -25,5 +25,20 @@ public class CategoryEntity {
     private String active;
 
     protected CategoryEntity() { }
+
+    public static CategoryEntity create(String code, String name) {
+        CategoryEntity category = new CategoryEntity();
+        category.code = code;
+        category.name = name;
+        category.active = "Y";
+        return category;
+    }
+
+    public void rename(String name) { this.name = name; }
+
+    public Long getCategoryId() { return categoryId; }
+    public String getCode() { return code; }
+    public String getName() { return name; }
+    public String getActive() { return active; }
 }
 
