@@ -52,5 +52,39 @@ EXCEPTION
 END;
 /
 
+DECLARE
+BEGIN
+    EXECUTE IMMEDIATE 'UPDATE SMARTDESK_OWNER.TICKET_HISTORY SET REASON = ''tampered'' WHERE 1 = 0';
+    RAISE_APPLICATION_ERROR(-20013, 'APP unexpectedly has history update privilege');
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE = -1031 THEN
+            DBMS_OUTPUT.PUT_LINE('PASS: APP cannot update immutable ticket history.');
+        ELSE
+            RAISE;
+        END IF;
+END;
+/
+
+DECLARE
+BEGIN
+    EXECUTE IMMEDIATE 'DELETE FROM SMARTDESK_OWNER.TICKET_HISTORY WHERE 1 = 0';
+    RAISE_APPLICATION_ERROR(-20014, 'APP unexpectedly has history delete privilege');
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE = -1031 THEN
+            DBMS_OUTPUT.PUT_LINE('PASS: APP cannot delete immutable ticket history.');
+        ELSE
+            RAISE;
+        END IF;
+END;
+/
+
+SELECT owner, table_name, privilege, grantee
+  FROM all_tab_privs
+ WHERE owner = 'SMARTDESK_OWNER'
+   AND table_name IN ('PKG_TICKET_MANAGEMENT', 'PKG_USER_MANAGEMENT', 'PKG_CATEGORY_MANAGEMENT')
+ ORDER BY table_name, grantee;
+
 SELECT granted_role FROM user_role_privs WHERE granted_role = 'SMARTDESK_RUNTIME_ROLE';
 
