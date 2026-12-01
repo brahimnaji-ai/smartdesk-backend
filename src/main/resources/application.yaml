@@ -24,6 +24,12 @@ spring:
     locations: classpath:db/migration
 server:
   address: 0.0.0.0
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: ${SMARTDESK_SESSION_COOKIE_SECURE:false}
+        same-site: lax
 management:
   endpoints:
     web:
@@ -34,3 +40,4 @@ management:
       show-details: never
       probes:
         enabled: true
+
