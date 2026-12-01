@@ -155,10 +155,12 @@ The following object names are indicative, as defined in the specification.
 |---|---|
 | `PKG_TICKET_MANAGEMENT` | Assignment, reassignment, start, resolution, rejection and closure |
 | `PKG_USER_MANAGEMENT` | Account deactivation, specialization changes and dependency checks |
-| Category procedure | Dependency validation before category deactivation |
+| `PKG_CATEGORY_MANAGEMENT` | Dependency validation before category deactivation |
 | Functions, cursors and views | Workload, non-closed tickets, resolution duration and reporting |
-| Triggers | State transition and assignment history |
+| `TRG_TICKET_HISTORY_AUDIT` | Same-transaction history for creation, state, assignment and classification changes |
 | `DBMS_SCHEDULER` | Daily automatic closure and associated notifications |
+
+Issue #3 implements the ticket, user and category packages, audit context and ticket history trigger in `V3__ticket_user_category_business_operations.sql`. The chosen row-lock hierarchy (category, user, ticket), five-second wait, `RESOURCE_BUSY` mapping and audit-context boundary are recorded in [`adr-001-transaction-locking-and-history-context.md`](adr-001-transaction-locking-and-history-context.md). Package procedures do not commit. Oracle 26ai instance validation is required before merge.
 
 ## 7. Oracle Accounts and Privileges
 
@@ -229,7 +231,7 @@ Issue #2's physical model, identity strategy, lengths, defaults, event identifie
 - Classification changes after assignment.
 - Java/Oracle notification consistency.
 - AI worker execution timeout and recovery details.
-- Detailed locking strategy.
+The detailed locking strategy was resolved for issue #3 in ADR-001.
 
 Resolve these details within their corresponding issues before implementing those behaviors.
 

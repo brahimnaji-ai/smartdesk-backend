@@ -27,7 +27,7 @@ Copy-Item .env.example .env
 docker compose up --wait
 ```
 
-The first Oracle startup initializes the database and may take several minutes. The checked-in Oracle setup script creates the `SMARTDESK_DATA` tablespace, the Flyway owner `SMARTDESK_OWNER`, and the restricted runtime account `SMARTDESK_APP`. The script runs only when Oracle initializes a new data volume. Password values come from `.env`; the checked-in example contains placeholders only.
+The first Oracle startup initializes the database and may take several minutes. The checked-in Oracle setup script creates the `SMARTDESK_DATA` tablespace, the Flyway owner `SMARTDESK_OWNER`, and the restricted runtime account `SMARTDESK_APP`. The script runs only when Oracle initializes a new data volume. Password values come from `.env`; the checked-in example contains placeholders only. V3 needs `CREATE ANY CONTEXT` for Flyway to create the trusted audit namespace. Fresh-volume bootstrap grants it temporarily; for an existing volume, run `docker/oracle/admin/01-configure-smartdesk-privileges.sql` before starting the API. After V3 succeeds, run `docker/oracle/admin/02-revoke-owner-context-bootstrap-privilege.sql` as SYSDBA to remove the bootstrap privilege.
 
 The API is available at `http://localhost:8080`. Oracle's listener is published on `127.0.0.1:1521` for local administration, while the API connects over the private Compose network at `oracle-db:1521/FREEPDB1`. The persistent `oracle-data` volume retains database files when containers are recreated.
 
