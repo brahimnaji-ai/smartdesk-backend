@@ -6,8 +6,6 @@ Run the DBA privilege reconciliation as SYSDBA once for both fresh and already-p
 @docker/oracle/admin/01-configure-smartdesk-privileges.sql
 ```
 
-After Flyway successfully applies V3, run `@docker/oracle/admin/02-revoke-owner-context-bootstrap-privilege.sql` as SYSDBA. This removes `CREATE ANY CONTEXT` from `SMARTDESK_OWNER`; the created context and its trusted package remain usable. A clean rebuild must run the provisioning script before Flyway and revoke again afterward.
-
 Run the migrations by starting the application with valid local `.env` values. Flyway connects as `SMARTDESK_OWNER`; the runtime datasource connects as `SMARTDESK_APP`:
 
 ```powershell

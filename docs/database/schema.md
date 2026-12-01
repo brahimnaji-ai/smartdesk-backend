@@ -231,7 +231,7 @@ Issue #2's physical model, identity strategy, lengths, defaults, event identifie
 - Classification changes after assignment.
 - Java/Oracle notification consistency.
 - AI worker execution timeout and recovery details.
-The detailed locking strategy was resolved for issue #3 in ADR-001; remaining items above are reserved for their corresponding issues.
+The detailed locking strategy was resolved for issue #3 in ADR-001.
 
 Resolve these details within their corresponding issues before implementing those behaviors.
 
