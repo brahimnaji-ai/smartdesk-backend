@@ -15,7 +15,7 @@ The selected Oracle image is `container-registry.oracle.com/database/free:23.26.
 - [Flyway Oracle database support](https://documentation.red-gate.com/fd/oracle-database-277579323.html)
 - [Official Maven image tags](https://hub.docker.com/_/maven)
 
-The API development container uses the official `maven:3.10.2-eclipse-temurin-25-alpine` image. Compose mounts the source tree and runs the Maven application in that container. This local-development arrangement does not add a Dockerfile or publish an application image.
+The API container uses the production Dockerfile and runs the packaged application as UID 10001. Compose still starts exactly two services: the API and Oracle. Build the JAR before starting the stack. The API image is named `smartdesk-api:local` by default and can be selected with `SMARTDESK_API_IMAGE`.
 
 ## Start
 
@@ -24,7 +24,8 @@ In PowerShell, from the repository root:
 ```powershell
 Copy-Item .env.example .env
 # Edit .env and set three distinct local passwords without double quotes.
-docker compose up --wait
+./mvnw.cmd --batch-mode clean verify
+docker compose up --build --wait
 ```
 
 The first Oracle startup initializes the database and may take several minutes. The checked-in Oracle setup script creates the `SMARTDESK_DATA` tablespace, the Flyway owner `SMARTDESK_OWNER`, and the restricted runtime account `SMARTDESK_APP`. The script runs only when Oracle initializes a new data volume. Password values come from `.env`; the checked-in example contains placeholders only. V3 needs `CREATE ANY CONTEXT` for Flyway to create the trusted audit namespace. Fresh-volume bootstrap grants it temporarily; for an existing volume, run `docker/oracle/admin/01-configure-smartdesk-privileges.sql` before starting the API. After V3 succeeds, run `docker/oracle/admin/02-revoke-owner-context-bootstrap-privilege.sql` as SYSDBA to remove the bootstrap privilege.
@@ -49,7 +50,29 @@ SELECT tablespace_name FROM dba_tablespaces WHERE tablespace_name = 'SMARTDESK_D
 EXIT;
 ```
 
-Run Java validation from the host with `.\mvnw.cmd clean verify`. Do not use `docker compose down -v` unless you intentionally want to delete the persistent database volume.
+Run Java validation from the host with `./mvnw.cmd clean verify`. Do not use `docker compose down -v` unless you intentionally want to delete the persistent database volume.
+
+## Build and run the API image
+
+Build the production image locally after Maven verification:
+
+```powershell
+./mvnw.cmd --batch-mode clean verify
+docker compose up --build --wait
+```
+
+The image contains only the packaged application and a Java 25 runtime. It has no credentials baked in; Compose supplies database and optional Gemini values at runtime. The container runs as the unprivileged `smartdesk` user. Oracle remains a separate service with its existing persistent data volume.
+
+To run an image published by a successful push to `main`, authenticate to GHCR with a token that can read packages, set the SHA tag reported by the workflow, and start Compose without rebuilding:
+
+```powershell
+$env:SMARTDESK_API_IMAGE = "ghcr.io/brahimnaji-ai/smartdesk-backend:<commit-sha>"
+docker login ghcr.io
+docker compose pull smartdesk-api
+docker compose up -d --no-build --wait
+```
+
+The GitHub Actions workflow validates pull requests and pushes to `main`. Only the successful `main` push publishes `ghcr.io/brahimnaji-ai/smartdesk-backend:<full-commit-sha>`, using the job-scoped `GITHUB_TOKEN` with `packages: write`. Deployment remains a manual Compose operation.
 
 ## Credential handling
 
@@ -61,3 +84,4 @@ Run Java validation from the host with `.\mvnw.cmd clean verify`. Do not use `do
 - Recreate the Oracle container and confirm `oracle-data` preserves the database.
 - Connect with a SQL client to `FREEPDB1` and confirm `SMARTDESK_DATA` and both accounts exist.
 - Confirm the application connects as `SMARTDESK_APP` and Flyway uses `SMARTDESK_OWNER` once migrations are added.
+
