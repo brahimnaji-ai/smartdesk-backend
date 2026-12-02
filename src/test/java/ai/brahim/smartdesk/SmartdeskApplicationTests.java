@@ -18,6 +18,8 @@ import ai.brahim.smartdesk.user.domain.UserEntity;
 import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SmartdeskApplicationTests {
 
@@ -47,7 +49,7 @@ class SmartdeskApplicationTests {
         assertEquals("SMARTDESK_OWNER", applicationProperties.getProperty("spring.flyway.user"));
         assertEquals("${SMARTDESK_FLYWAY_PASSWORD:${SMARTDESK_OWNER_PASSWORD}}",
                 applicationProperties.getProperty("spring.flyway.password"));
-        assertEquals("false", applicationProperties.getProperty("spring.flyway.create-schemas"));
+        assertFalse((Boolean) applicationProperties.getProperty("spring.flyway.create-schemas"));
         assertEquals("SMARTDESK_OWNER",
                 applicationProperties.getProperty("spring.jpa.properties.hibernate.default_schema"));
     }
@@ -72,9 +74,12 @@ class SmartdeskApplicationTests {
     }
 
     @Test
-    void actuatorExposesOnlyHealthEndpoint() {
-        assertEquals("health", applicationProperties.getProperty("management.endpoints.web.exposure.include"));
-        assertEquals("true", applicationProperties.getProperty("management.endpoint.health.probes.enabled"));
+    void actuatorExposesHealthAndMetricsEndpoints() {
+        assertEquals("health,metrics", applicationProperties.getProperty("management.endpoints.web.exposure.include"));
+        assertTrue((Boolean) applicationProperties.getProperty("management.endpoint.health.probes.enabled"));
+        assertEquals("readinessState,db",
+                applicationProperties.getProperty("management.endpoint.health.group.readiness.include"));
     }
 }
+
 

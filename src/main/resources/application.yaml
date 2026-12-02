@@ -45,10 +45,14 @@ management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,metrics
   endpoint:
     health:
       show-details: never
       probes:
         enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+
 
