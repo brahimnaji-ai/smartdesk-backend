@@ -2,7 +2,7 @@
 
 ## Automated validation
 
-Run on Windows with `.\mvnw.cmd clean verify` or on Linux/macOS with `./mvnw clean verify`. Tests mock the Gemini adapter and do not require Oracle or external provider calls. `src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker` selects Mockito's subclass mock maker so the JDK 25 test process does not need runtime self-attachment.
+Run on Windows with `.\mvnw.cmd clean verify` or on Linux/macOS with `./mvnw clean verify`. Tests mock the Gemini adapter and do not require Oracle or external provider calls. Maven Surefire loads the Boot-managed Mockito agent so Java 25 test runs do not depend on runtime self-attachment.
 
 ## Manual validation matrix
 
