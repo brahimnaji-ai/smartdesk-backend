@@ -1,0 +1,12 @@
+.git
+.github
+.idea
+.maven-test-cache
+.mvn/wrapper/dists
+.env
+.env.*
+target
+!target/
+target/*
+!target/smartdesk-0.0.1-SNAPSHOT.jar
+
