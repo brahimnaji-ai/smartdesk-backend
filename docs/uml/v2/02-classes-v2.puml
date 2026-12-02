@@ -89,21 +89,32 @@ Ticket "1" -- "1" AnalyseIA
 Ticket "1" -- "0..*" Notification
 Notification "0..*" --> "1" Utilisateur : destinataire
 }
-package "State" {
-interface EtatTicket {
- +executer(operation)
+package "State - ticket lifecycle (Java domain)" {
+interface TicketState {
+ +status() : TicketStatus
+ +assign(assignment) : TicketStatus
+ +reassign(assignment) : TicketStatus
+ +start() : TicketStatus
+ +resolve(resolution) : TicketStatus
+ +acceptResolution() : TicketStatus
+ +rejectResolution(rejection) : TicketStatus
+ +automaticallyClose() : TicketStatus
 }
-class EtatOuvert
-class EtatAffecte
-class EtatEnCours
-class EtatResolu
-class EtatCloture
-EtatTicket <|.. EtatOuvert
-EtatTicket <|.. EtatAffecte
-EtatTicket <|.. EtatEnCours
-EtatTicket <|.. EtatResolu
-EtatTicket <|.. EtatCloture
-Ticket ..> EtatTicket : comportement
+class OpenTicketState
+class AssignedTicketState
+class InProgressTicketState
+class ResolvedTicketState
+class ClosedTicketState
+class TicketStates {
+ +forStatus(status) : TicketState
+}
+TicketState <|.. OpenTicketState
+TicketState <|.. AssignedTicketState
+TicketState <|.. InProgressTicketState
+TicketState <|.. ResolvedTicketState
+TicketState <|.. ClosedTicketState
+TicketStates ..> TicketState : creates state
+Ticket ..> TicketState : advisory lifecycle behavior
 }
 package "Builder / Adapter / Facade" {
 class RequeteIA
@@ -153,7 +164,8 @@ ObservateurAnalyse ..> FacadeAnalyse : signale travail persistant
 ObservateurNotification --> CreateurNotification
 }
 note bottom of Ticket
-Oracle valide les transitions sous verrou.
+Java State validates allowed operations before persistence.
+Oracle validates every protected transition under lock.
 Catégorie et priorité requises avant affectation.
 end note
 note bottom of Utilisateur
