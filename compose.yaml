@@ -2,12 +2,10 @@ name: smartdesk
 
 services:
   smartdesk-api:
-    image: maven:3.10.2-eclipse-temurin-25-alpine
-    working_dir: /workspace
-    command: ["mvn", "--batch-mode", "spring-boot:run"]
-    volumes:
-      - .:/workspace
-      - maven-cache:/root/.m2
+    image: ${SMARTDESK_API_IMAGE:-smartdesk-api:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
     environment:
       SMARTDESK_DATABASE_URL: jdbc:oracle:thin:@//oracle-db:1521/FREEPDB1
       SMARTDESK_APP_USERNAME: SMARTDESK_APP
@@ -68,4 +66,4 @@ networks:
 
 volumes:
   oracle-data:
-  maven-cache:
+
