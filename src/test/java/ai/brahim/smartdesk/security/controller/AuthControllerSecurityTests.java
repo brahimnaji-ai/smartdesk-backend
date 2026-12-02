@@ -26,6 +26,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.notNullValue;
 
 @WebMvcTest(AuthController.class)
 @Import(SecurityConfiguration.class)
@@ -55,6 +56,15 @@ class AuthControllerSecurityTests {
     }
 
     @Test
+    void actuatorMetricsRequireAdministratorRole() throws Exception {
+        mockMvc.perform(get("/actuator/metrics"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/actuator/metrics").with(user("employee").roles("EMPLOYEE")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void loginRequiresCsrfToken() throws Exception {
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -74,7 +84,7 @@ class AuthControllerSecurityTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"person@example.test\",\"password\":\"valid-password\"}"))
                 .andExpect(status().isOk())
-                .andExpect(cookie().exists("JSESSIONID"))
+                .andExpect(request().sessionAttribute("SPRING_SECURITY_CONTEXT", notNullValue()))
                 .andExpect(jsonPath("$.userId").value(1));
     }
 
@@ -110,4 +120,5 @@ class AuthControllerSecurityTests {
                 .andExpect(jsonPath("$.token").isNotEmpty());
     }
 }
+
 
