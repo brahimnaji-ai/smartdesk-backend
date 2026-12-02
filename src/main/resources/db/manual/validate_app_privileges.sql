@@ -56,6 +56,20 @@ SELECT granted_role FROM user_role_privs WHERE granted_role = 'SMARTDESK_RUNTIME
 
 DECLARE
 BEGIN
+    EXECUTE IMMEDIATE 'INSERT INTO SMARTDESK_OWNER.COMMENTS (TICKET_ID, AUTHOR_USER_ID, CONTENT) VALUES (0, 0, ''bypass'')';
+    RAISE_APPLICATION_ERROR(-20015, 'APP unexpectedly has direct comment insert privilege');
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE = -1031 THEN
+            DBMS_OUTPUT.PUT_LINE('PASS: APP can add comments only through the locking package.');
+        ELSE
+            RAISE;
+        END IF;
+END;
+/
+
+DECLARE
+BEGIN
     EXECUTE IMMEDIATE 'UPDATE SMARTDESK_OWNER.USERS SET IS_ACTIVE = ''N'' WHERE 1 = 0';
     RAISE_APPLICATION_ERROR(-20013, 'APP unexpectedly has direct account activation privilege');
 EXCEPTION
@@ -86,7 +100,8 @@ SELECT table_name AS package_name, privilege, grantee
   FROM user_tab_privs
  WHERE owner = 'SMARTDESK_OWNER'
    AND table_name IN ('PKG_USER_MANAGEMENT', 'PKG_CATEGORY_MANAGEMENT',
-                      'PKG_ACCOUNT_ADMIN_MANAGEMENT', 'PKG_CATEGORY_ADMIN_MANAGEMENT')
+                      'PKG_ACCOUNT_ADMIN_MANAGEMENT', 'PKG_CATEGORY_ADMIN_MANAGEMENT',
+                      'PKG_TICKET_CLASSIFICATION', 'PKG_TICKET_COMMENT_MANAGEMENT')
  ORDER BY table_name;
 
 

@@ -32,5 +32,11 @@ public class CommentEntity {
     private OffsetDateTime createdAt;
 
     protected CommentEntity() { }
+
+    public Long getCommentId() { return commentId; }
+    public Long getTicketId() { return ticketId; }
+    public Long getAuthorUserId() { return authorUserId; }
+    public String getContent() { return content; }
+    public OffsetDateTime getCreatedAt() { return createdAt; }
 }
 
