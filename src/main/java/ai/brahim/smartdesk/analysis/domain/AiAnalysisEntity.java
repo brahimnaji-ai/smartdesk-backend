@@ -62,5 +62,9 @@ public class AiAnalysisEntity {
     public Long getAnalysisId() { return analysisId; }
     public Long getTicketId() { return ticketId; }
     public String getStatus() { return status; }
+    public Integer getAttemptCount() { return attemptCount; }
+    public String getProcessingToken() { return processingToken; }
+    public String getRecommendationsJson() { return recommendationsJson; }
+    public String getErrorDetail() { return errorDetail; }
 }
 

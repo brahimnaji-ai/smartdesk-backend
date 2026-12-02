@@ -22,6 +22,17 @@ spring:
     schemas: SMARTDESK_OWNER
     create-schemas: false
     locations: classpath:db/migration
+  ai:
+    model:
+      chat: none
+smartdesk:
+  ai:
+    enabled: ${SMARTDESK_AI_ENABLED:false}
+    api-key: ${SMARTDESK_GEMINI_API_KEY:}
+    model: ${SMARTDESK_GEMINI_MODEL:gemini-2.5-flash}
+    request-timeout-ms: ${SMARTDESK_AI_REQUEST_TIMEOUT_MS:60000}
+    processing-lease-seconds: ${SMARTDESK_AI_PROCESSING_LEASE_SECONDS:90}
+    poll-delay-ms: ${SMARTDESK_AI_POLL_DELAY_MS:5000}
 server:
   address: 0.0.0.0
   servlet:
