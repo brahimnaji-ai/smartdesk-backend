@@ -13,37 +13,36 @@ Record only checks actually executed against the named disposable Oracle/API env
 | Sanitized test fixture IDs | Not created |
 | Evidence location | Attach sanitized local transcripts outside Git; no evidence files attached yet |
 
-## Acceptance matrix
+## Frozen acceptance matrix
 
-Statuses below are the result of this workspace session. `NOT RUN` is not a pass; execute the cases against a disposable local deployment and update this table with evidence before delivery.
+The criterion descriptions below are copied from Cahier v2, �12. `NOT RUN` is not a pass and no criterion is waived by this record.
 
-| Criterion | Manual scenario | Status | Evidence / issue |
+| Criterion | Frozen requirement | Status in this workspace | Evidence / procedure |
 |---|---|---|---|
-| CA-01 | Login, session, CSRF, logout, and password-change behavior using the authentication checklist | NOT RUN - Oracle/API unavailable | `docs/security/manual-authentication-checklist.md` |
-| CA-02 | Role and resource authorization for employee, assigned technician, administrator, and unrelated records | NOT RUN - no seeded test accounts | `docs/api/ticket-management.md` |
-| CA-03 | Ticket creation, classification, assignment, start, resolution, acceptance, and closure; verify history | NOT RUN - Oracle/API unavailable | `docs/database/issue-8-ticket-contract.md` |
-| CA-04 | Rejection requires a reason, returns to the same technician, clears `resolved_at`, and permits a fresh resolution | NOT RUN - Oracle/API unavailable | `docs/database/schema.md`, �5 |
-| CA-05 | Comments require an authorized participant, serialize against closure, and reject closed-ticket comments | NOT RUN - Oracle/API unavailable | `docs/api/ticket-management.md` |
-| CA-06 | Gemini outage/retry remains bounded; AI output is advisory and does not set official classification | NOT RUN - Gemini disabled; Oracle/API unavailable | `docs/ai/analysis-worker.md` |
-| CA-07 | Notifications persist for intended recipients, are recipient-scoped, and event retry is idempotent | NOT RUN - Oracle/API unavailable | `docs/notifications/event-recipient-mapping.md` |
-| CA-08 | Admin account/category dependencies and runtime privilege separation | NOT RUN - Oracle unavailable | Run `03-verify-smartdesk-privileges.sql` and admin API checks |
-| CA-09 | Workload, reporting views, and seven-day scheduler closure/history/notifications | NOT RUN - Oracle unavailable | `docs/database/administration-exercises.md` |
-| CA-11 | Oracle backup/restore and Data Pump export/import demonstrated on disposable data | NOT RUN - Oracle/Docker unavailable | `docs/database/backup-restore-runbook.md` |
+| CA-01 | An authenticated employee creates and reads only their own tickets | NOT RUN - live Oracle/API unavailable | `docs/api/ticket-management.md`; `docs/security/manual-authentication-checklist.md` |
+| CA-02 | Admin classifies and assigns to active compatible technician; invalid assignment is rejected | NOT RUN - live Oracle/API unavailable | Ticket API and V3 procedure; `docs/database/issue-8-ticket-contract.md` |
+| CA-03 | Allowed transitions, reasoned reassignment/rejection and closure work; forbidden transitions fail | NOT RUN - live Oracle/API unavailable | V3 package; `docs/database/administration-exercises.md` |
+| CA-04 | Daily job closes only eligible tickets after seven days and creates notifications | NOT RUN - Oracle Scheduler unavailable | V4 job/package; `docs/database/adr-002-scheduler-notifications-and-reporting.md` |
+| CA-05 | Technician deactivation and specialization change respect dependencies | NOT RUN - Oracle/API unavailable | V5 procedures; `docs/api/admin-management.md` |
+| CA-06 | History records transitions, assignments and reasons; comments are immutable | NOT RUN - Oracle/API unavailable | V3 audit trigger; V6 comment procedures; administration exercise |
+| CA-07 | Gemini recommendations validate/persist separately, retries are limited, and AI outage does not block core ticket work | NOT RUN - Oracle/API unavailable; Gemini disabled | `docs/ai/analysis-worker.md`; mocked automated tests do not replace the live scenario |
+| CA-08 | Notifications are private, readable, and markable as read | NOT RUN - Oracle/API unavailable | `docs/notifications/event-recipient-mapping.md`; live REST check |
+| CA-09 | Workload/reports are Oracle-calculated; runtime cannot directly modify protected attributes | NOT RUN - Oracle unavailable | Run `docker/oracle/admin/03-verify-smartdesk-privileges.sql`, script 04, and report queries |
+| CA-10 | Eight diagrams and six patterns are coherent/documented; Oracle scripts are executable | NOT RUN - PlantUML renderer and Oracle unavailable | Issue #14 traceability matrix; UML render and Oracle script procedures |
+| CA-11 | Compose starts two services; CI/GHCR work; unit tests and manual scenarios are documented | PARTIAL - CI, tests and GHCR publication passed; Compose/manual scenarios NOT RUN | Workflow runs after #12 and #13; local development and release readiness docs |
 
-The criterion labels are kept aligned with issue #13's requested CA-01-CA-09 and CA-11 coverage. Before treating the record as a formal acceptance sign-off, compare each scenario and expected result with the frozen cahier v2 acceptance wording and add its exact result/evidence. No criterion is waived by this report.
+## Automated checks
 
-## Automated checks available
-
-Run `.\mvnw.cmd clean verify` on Windows or `./mvnw clean verify` on Linux/macOS. That command covers automated application tests, not Oracle restore drills, Scheduler behavior, live HTTP role scenarios, or a real Gemini outage. Record the actual command output and commit SHA when run; do not replace the manual statuses above based only on Maven success.
+GitHub Actions `clean verify` passed for issue #13 commit `24ba5eadeb1f1178e59d468db062ebe72883e91e`. The local `.\mvnw.cmd --batch-mode clean verify` attempt failed before Maven began because the shared artifact-cache lock under `C:\Users\HP\.m2\repository\.locks` could not be opened. The local failure is not a test result. CI does not execute the Oracle restore drill, Scheduler, live HTTP authorization, or real Gemini outage scenarios.
 
 ## Evidence checklist for the disposable environment
 
-- [ ] Timestamp, commit/image digest, Oracle image tag, PDB, and sanitized fixture IDs recorded.
-- [ ] Privilege assertion script 03 succeeds as SYSDBA after bootstrap privilege revocation.
-- [ ] Runtime negative-privilege script 04 confirms APP reads granted data but cannot perform DDL/protected ticket status changes.
+- [ ] Timestamp, commit/image digest, Oracle image tag, PDB and sanitized fixture IDs recorded.
+- [ ] Privilege assertion script 03 succeeds after bootstrap privilege revocation.
+- [ ] Runtime negative-privilege script 04 confirms APP reads granted data but cannot perform DDL/protected status changes.
 - [ ] SQL/PLSQL valid and invalid cases include resulting state and history evidence.
-- [ ] Scheduler execution shows eligible ticket closure and corresponding history/notification rows.
-- [ ] RMAN backup and restore are both completed in isolated source/target instances; file listing alone is insufficient.
+- [ ] Scheduler execution shows eligible ticket closure and corresponding history/notifications.
+- [ ] RMAN backup and restore complete in isolated source/target instances; a file listing alone is insufficient.
 - [ ] Data Pump export/import logs and source/target row-count comparison are saved.
-- [ ] CA-01-CA-09 and CA-11 statuses updated with actual pass/fail and sanitized evidence references; failures have follow-up issue or remediation.
+- [ ] CA-01-CA-11 updated with actual pass/fail and sanitized evidence references; failures have follow-up issue or remediation.
 
