@@ -81,7 +81,7 @@ public class AuthController {
                                    HttpServletRequest request, HttpServletResponse response) {
         SecurityUser updated = passwordChangeService.changePassword(
                 (SecurityUser) authentication.getPrincipal(), password.currentPassword(), password.newPassword());
-        Authentication updatedAuthentication = UsernamePasswordAuthenticationToken.authenticated(
+        UsernamePasswordAuthenticationToken updatedAuthentication = UsernamePasswordAuthenticationToken.authenticated(
                 updated, null, updated.getAuthorities());
         updatedAuthentication.setDetails(authentication.getDetails());
         SecurityContext context = SecurityContextHolder.createEmptyContext();

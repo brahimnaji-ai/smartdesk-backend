@@ -54,5 +54,26 @@ public class TicketEntity {
     private OffsetDateTime closedAt;
 
     protected TicketEntity() { }
+
+    public static TicketEntity create(long ownerUserId, String title, String description) {
+        TicketEntity ticket = new TicketEntity();
+        ticket.ownerUserId = ownerUserId;
+        ticket.title = title;
+        ticket.description = description;
+        return ticket;
+    }
+
+    public Long getTicketId() { return ticketId; }
+    public Long getOwnerUserId() { return ownerUserId; }
+    public Long getAssignedTechnicianUserId() { return assignedTechnicianUserId; }
+    public Long getCategoryId() { return categoryId; }
+    public String getTitle() { return title; }
+    public String getDescription() { return description; }
+    public String getPriority() { return priority; }
+    public String getStatus() { return status; }
+    public String getSolution() { return solution; }
+    public OffsetDateTime getCreatedAt() { return createdAt; }
+    public OffsetDateTime getResolvedAt() { return resolvedAt; }
+    public OffsetDateTime getClosedAt() { return closedAt; }
 }
 

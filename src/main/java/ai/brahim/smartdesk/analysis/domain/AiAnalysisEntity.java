@@ -51,5 +51,16 @@ public class AiAnalysisEntity {
     private String errorDetail;
 
     protected AiAnalysisEntity() { }
+
+    public static AiAnalysisEntity pendingForTicket(long ticketId) {
+        AiAnalysisEntity analysis = new AiAnalysisEntity();
+        analysis.ticketId = ticketId;
+        analysis.status = "PENDING";
+        return analysis;
+    }
+
+    public Long getAnalysisId() { return analysisId; }
+    public Long getTicketId() { return ticketId; }
+    public String getStatus() { return status; }
 }
 

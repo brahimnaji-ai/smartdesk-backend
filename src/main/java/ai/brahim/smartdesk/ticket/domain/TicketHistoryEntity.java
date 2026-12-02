@@ -51,5 +51,17 @@ public class TicketHistoryEntity {
     private String auditContextId;
 
     protected TicketHistoryEntity() { }
+
+    public Long getHistoryId() { return historyId; }
+    public Long getTicketId() { return ticketId; }
+    public String getEventType() { return eventType; }
+    public String getOrigin() { return origin; }
+    public Long getActorUserId() { return actorUserId; }
+    public String getPreviousStatus() { return previousStatus; }
+    public String getNewStatus() { return newStatus; }
+    public Long getPreviousTechnicianUserId() { return previousTechnicianUserId; }
+    public Long getNewTechnicianUserId() { return newTechnicianUserId; }
+    public String getReason() { return reason; }
+    public OffsetDateTime getOccurredAt() { return occurredAt; }
 }
 
