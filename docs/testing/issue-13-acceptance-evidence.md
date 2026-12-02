@@ -15,7 +15,7 @@ Record only checks actually executed against the named disposable Oracle/API env
 
 ## Frozen acceptance matrix
 
-The criterion descriptions below are copied from Cahier v2, �12. `NOT RUN` is not a pass and no criterion is waived by this record.
+The criterion descriptions below are copied from Cahier v2, section 12. `NOT RUN` is not a pass and no criterion is waived by this record.
 
 | Criterion | Frozen requirement | Status in this workspace | Evidence / procedure |
 |---|---|---|---|
