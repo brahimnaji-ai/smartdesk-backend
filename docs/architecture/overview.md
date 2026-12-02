@@ -1,7 +1,7 @@
-# SmartDesk — Architecture Overview
+# SmartDesk - Architecture Overview
 
 **Version:** 1.1  
-**Reference:** Cahier des charges v2.0 — D-001 to D-034
+**Reference:** Cahier des charges v2.0 - D-001 to D-034
 
 ## 1. Architecture Style
 
@@ -36,7 +36,7 @@ Swagger UI / Postman
          |
       REST API
          |
-  smartdesk-api ────── HTTPS ────── Gemini API
+  smartdesk-api ������ HTTPS ������ Gemini API
          |
      JDBC / PL/SQL
          |
@@ -86,6 +86,7 @@ Circular dependencies are prohibited.
 - Ticket history through triggers.
 - Automatic closure through DBMS_SCHEDULER.
 - Automatic closure notifications.
+- Oracle Scheduler remains the sole source of automatic-closure notifications; Java observers persist other notifications in the ticket operation's transaction (ADR-006).
 - Workload calculations and reporting.
 
 ## 6. Security

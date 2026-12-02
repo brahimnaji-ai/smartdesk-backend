@@ -2,6 +2,7 @@ package ai.brahim.smartdesk.shared.web;
 
 import ai.brahim.smartdesk.ticket.domain.InvalidTicketOperationException;
 import ai.brahim.smartdesk.ticket.service.TicketOperationException;
+import ai.brahim.smartdesk.notification.service.NotificationNotFoundException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,12 @@ public class ApiExceptionHandler {
     ResponseEntity<ApiError> handleTicketOperation(TicketOperationException exception) {
         return ResponseEntity.status(exception.getStatus())
                 .body(ApiError.of(exception.getCode(), exception.getMessage()));
+    }
+
+    @ExceptionHandler(NotificationNotFoundException.class)
+    ResponseEntity<ApiError> handleNotificationNotFound(NotificationNotFoundException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiError.of("NOTIFICATION_NOT_FOUND", exception.getMessage()));
     }
 
     @ExceptionHandler(InvalidTicketOperationException.class)

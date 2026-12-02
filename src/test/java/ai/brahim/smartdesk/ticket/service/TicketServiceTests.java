@@ -2,6 +2,8 @@ package ai.brahim.smartdesk.ticket.service;
 
 import ai.brahim.smartdesk.analysis.domain.AiAnalysisEntity;
 import ai.brahim.smartdesk.analysis.repository.AiAnalysisRepository;
+import ai.brahim.smartdesk.notification.domain.TicketNotificationEvent;
+import ai.brahim.smartdesk.notification.service.TicketEventPublisher;
 import ai.brahim.smartdesk.security.domain.SecurityUser;
 import ai.brahim.smartdesk.security.domain.UserCredentials;
 import ai.brahim.smartdesk.ticket.domain.CommentEntity;
@@ -39,6 +41,7 @@ class TicketServiceTests {
     private JdbcTicketManagementRepository jdbc;
     private TicketAccessPolicy accessPolicy;
     private EntityManager entityManager;
+    private TicketEventPublisher eventPublisher;
     private TicketService service;
 
     @BeforeEach
@@ -51,7 +54,9 @@ class TicketServiceTests {
         jdbc = mock(JdbcTicketManagementRepository.class);
         accessPolicy = new TicketAccessPolicy();
         entityManager = mock(EntityManager.class);
-        service = new TicketService(tickets, comments, histories, analyses, users, jdbc, accessPolicy, entityManager);
+        eventPublisher = mock(TicketEventPublisher.class);
+        service = new TicketService(tickets, comments, histories, analyses, users, jdbc, accessPolicy, entityManager,
+                eventPublisher);
     }
 
     @Test
@@ -74,6 +79,11 @@ class TicketServiceTests {
         order.verify(tickets).saveAndFlush(any(TicketEntity.class));
         order.verify(analyses).saveAndFlush(any(AiAnalysisEntity.class));
         order.verify(entityManager).refresh(any(TicketEntity.class));
+        org.mockito.ArgumentCaptor<TicketNotificationEvent> event =
+                org.mockito.ArgumentCaptor.forClass(TicketNotificationEvent.class);
+        verify(eventPublisher).publish(event.capture());
+        assertEquals(TicketNotificationEvent.Type.TICKET_CREATED, event.getValue().type());
+        assertEquals(7L, event.getValue().ownerUserId());
     }
 
     @Test
@@ -107,6 +117,11 @@ class TicketServiceTests {
         verify(jdbc).start(org.mockito.ArgumentMatchers.eq(30L), org.mockito.ArgumentMatchers.eq(12L),
                 org.mockito.ArgumentMatchers.anyString());
         verify(entityManager).clear();
+        org.mockito.ArgumentCaptor<TicketNotificationEvent> event =
+                org.mockito.ArgumentCaptor.forClass(TicketNotificationEvent.class);
+        verify(eventPublisher).publish(event.capture());
+        assertEquals(TicketNotificationEvent.Type.TICKET_STARTED, event.getValue().type());
+        assertEquals(8L, event.getValue().ownerUserId());
     }
 
     @Test
@@ -144,6 +159,11 @@ class TicketServiceTests {
         verify(jdbc).addComment(30L, 12L, "Technician update");
         verify(entityManager).clear();
         verify(comments).findById(54L);
+        org.mockito.ArgumentCaptor<TicketNotificationEvent> event =
+                org.mockito.ArgumentCaptor.forClass(TicketNotificationEvent.class);
+        verify(eventPublisher).publish(event.capture());
+        assertEquals(TicketNotificationEvent.Type.COMMENT_ADDED, event.getValue().type());
+        assertEquals(12L, event.getValue().actorUserId());
     }
 
     private static SecurityUser employee(long userId) {

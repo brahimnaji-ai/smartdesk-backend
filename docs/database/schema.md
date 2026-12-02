@@ -140,6 +140,7 @@ Exact cardinalities must be formalized in the conceptual and logical data models
 - Oracle generates automatic closure notifications.
 - Each notification event occurrence has a stable event UUID reused on retry; a unique `(event_id, recipient_user_id)` constraint deduplicates retries without suppressing repeated event types.
 - Email and WebSocket delivery are excluded.
+- Java ticket notifications are written synchronously in the ticket operation's Spring/Oracle transaction; the approved recipient mapping is documented in [`docs/notifications/event-recipient-mapping.md`](../notifications/event-recipient-mapping.md) and the boundary in ADR-006.
 
 ### Technician Workload
 

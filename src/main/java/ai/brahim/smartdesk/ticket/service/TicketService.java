@@ -2,6 +2,8 @@ package ai.brahim.smartdesk.ticket.service;
 
 import ai.brahim.smartdesk.analysis.domain.AiAnalysisEntity;
 import ai.brahim.smartdesk.analysis.repository.AiAnalysisRepository;
+import ai.brahim.smartdesk.notification.domain.TicketNotificationEvent;
+import ai.brahim.smartdesk.notification.service.TicketEventPublisher;
 import ai.brahim.smartdesk.security.domain.SecurityUser;
 import ai.brahim.smartdesk.ticket.domain.CommentEntity;
 import ai.brahim.smartdesk.ticket.domain.Ticket;
@@ -41,6 +43,7 @@ public class TicketService {
     private final JdbcTicketManagementRepository jdbcTicketManagementRepository;
     private final TicketAccessPolicy accessPolicy;
     private final EntityManager entityManager;
+    private final TicketEventPublisher eventPublisher;
 
     public TicketService(TicketRepository ticketRepository,
                          CommentRepository commentRepository,
@@ -49,7 +52,8 @@ public class TicketService {
                          UserRepository userRepository,
                          JdbcTicketManagementRepository jdbcTicketManagementRepository,
                          TicketAccessPolicy accessPolicy,
-                         EntityManager entityManager) {
+                         EntityManager entityManager,
+                         TicketEventPublisher eventPublisher) {
         this.ticketRepository = ticketRepository;
         this.commentRepository = commentRepository;
         this.historyRepository = historyRepository;
@@ -58,6 +62,7 @@ public class TicketService {
         this.jdbcTicketManagementRepository = jdbcTicketManagementRepository;
         this.accessPolicy = accessPolicy;
         this.entityManager = entityManager;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -70,6 +75,8 @@ public class TicketService {
         TicketEntity ticket = ticketRepository.saveAndFlush(
                 TicketEntity.create(actor.userId(), title.trim(), description.trim()));
         analysisRepository.saveAndFlush(AiAnalysisEntity.pendingForTicket(ticket.getTicketId()));
+        publishNotification(ticket, newAuditContextId(), TicketNotificationEvent.Type.TICKET_CREATED,
+                actor.userId(), null, null);
         entityManager.refresh(ticket);
         return TicketView.from(ticket);
     }
@@ -110,11 +117,15 @@ public class TicketService {
         if (TicketStatus.CLOSED.name().equals(ticket.getStatus())) {
             throw new TicketOperationException("INVALID_TRANSITION", "Closed tickets do not accept comments", HttpStatus.CONFLICT);
         }
+        String eventId = newAuditContextId();
         long commentId = jdbcTicketManagementRepository.addComment(ticketId, actor.userId(), content.trim());
         entityManager.clear();
-        return commentRepository.findById(commentId).map(CommentView::from)
+        CommentView created = commentRepository.findById(commentId).map(CommentView::from)
                 .orElseThrow(() -> new TicketOperationException("COMMENT_NOT_FOUND",
                         "Created comment could not be read", HttpStatus.INTERNAL_SERVER_ERROR));
+        publishNotification(ticket, eventId, TicketNotificationEvent.Type.COMMENT_ADDED, actor.userId(),
+                ticket.getAssignedTechnicianUserId(), null);
+        return created;
     }
 
     @Transactional(readOnly = true)
@@ -138,8 +149,11 @@ public class TicketService {
         accessPolicy.requireRole(actor, "ADMIN");
         TicketEntity ticket = visibleTicket(actor, ticketId);
         ticket(ticket).lifecycleState().assign(new TicketAssignment(technicianId, categoryId, priority, null));
+        String eventId = newAuditContextId();
         jdbcTicketManagementRepository.assign(ticketId, actor.userId(), technicianId, categoryId,
-                priority.name(), newAuditContextId());
+                priority.name(), eventId);
+        publishNotification(ticket, eventId, TicketNotificationEvent.Type.TICKET_ASSIGNED,
+                actor.userId(), technicianId, null);
         entityManager.clear();
     }
 
@@ -157,7 +171,11 @@ public class TicketService {
         }
         snapshot.lifecycleState().reassign(new TicketAssignment(technicianId,
                 ticket.getCategoryId(), TicketPriority.valueOf(ticket.getPriority()), reason));
-        jdbcTicketManagementRepository.reassign(ticketId, actor.userId(), technicianId, reason.trim(), newAuditContextId());
+        Long previousTechnicianId = ticket.getAssignedTechnicianUserId();
+        String eventId = newAuditContextId();
+        jdbcTicketManagementRepository.reassign(ticketId, actor.userId(), technicianId, reason.trim(), eventId);
+        publishNotification(ticket, eventId, TicketNotificationEvent.Type.TICKET_REASSIGNED, actor.userId(),
+                technicianId, previousTechnicianId);
         entityManager.clear();
     }
 
@@ -166,7 +184,10 @@ public class TicketService {
         accessPolicy.requireRole(actor, "TECHNICIAN");
         TicketEntity ticket = visibleTicket(actor, ticketId);
         ticket(ticket).lifecycleState().start();
-        jdbcTicketManagementRepository.start(ticketId, actor.userId(), newAuditContextId());
+        String eventId = newAuditContextId();
+        jdbcTicketManagementRepository.start(ticketId, actor.userId(), eventId);
+        publishNotification(ticket, eventId, TicketNotificationEvent.Type.TICKET_STARTED, actor.userId(),
+                ticket.getAssignedTechnicianUserId(), null);
         entityManager.clear();
     }
 
@@ -175,7 +196,10 @@ public class TicketService {
         accessPolicy.requireRole(actor, "TECHNICIAN");
         TicketEntity ticket = visibleTicket(actor, ticketId);
         ticket(ticket).lifecycleState().resolve(new TicketResolution(solution));
-        jdbcTicketManagementRepository.resolve(ticketId, actor.userId(), solution.trim(), newAuditContextId());
+        String eventId = newAuditContextId();
+        jdbcTicketManagementRepository.resolve(ticketId, actor.userId(), solution.trim(), eventId);
+        publishNotification(ticket, eventId, TicketNotificationEvent.Type.TICKET_RESOLVED, actor.userId(),
+                ticket.getAssignedTechnicianUserId(), null);
         entityManager.clear();
     }
 
@@ -184,7 +208,10 @@ public class TicketService {
         accessPolicy.requireRole(actor, "EMPLOYEE");
         TicketEntity ticket = visibleTicket(actor, ticketId);
         ticket(ticket).lifecycleState().rejectResolution(new ResolutionRejection(reason));
-        jdbcTicketManagementRepository.reject(ticketId, actor.userId(), reason.trim(), newAuditContextId());
+        String eventId = newAuditContextId();
+        jdbcTicketManagementRepository.reject(ticketId, actor.userId(), reason.trim(), eventId);
+        publishNotification(ticket, eventId, TicketNotificationEvent.Type.TICKET_REJECTED, actor.userId(),
+                ticket.getAssignedTechnicianUserId(), null);
         entityManager.clear();
     }
 
@@ -193,8 +220,18 @@ public class TicketService {
         accessPolicy.requireRole(actor, "EMPLOYEE");
         TicketEntity ticket = visibleTicket(actor, ticketId);
         ticket(ticket).lifecycleState().acceptResolution();
-        jdbcTicketManagementRepository.accept(ticketId, actor.userId(), newAuditContextId());
+        String eventId = newAuditContextId();
+        jdbcTicketManagementRepository.accept(ticketId, actor.userId(), eventId);
+        publishNotification(ticket, eventId, TicketNotificationEvent.Type.TICKET_MANUALLY_CLOSED, actor.userId(),
+                ticket.getAssignedTechnicianUserId(), null);
         entityManager.clear();
+    }
+
+    private void publishNotification(TicketEntity ticket, String eventId, TicketNotificationEvent.Type type,
+                                     Long actorUserId, Long assignedTechnicianUserId,
+                                     Long previousTechnicianUserId) {
+        eventPublisher.publish(new TicketNotificationEvent(ticket.getTicketId(), eventId, type,
+                ticket.getOwnerUserId(), assignedTechnicianUserId, previousTechnicianUserId, actorUserId));
     }
 
     private TicketEntity visibleTicket(SecurityUser actor, long ticketId) {

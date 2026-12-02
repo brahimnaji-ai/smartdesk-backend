@@ -42,5 +42,26 @@ public class NotificationEntity {
     private OffsetDateTime readAt;
 
     protected NotificationEntity() { }
+
+    public static NotificationEntity create(long ticketId, long recipientUserId, String eventId,
+                                            String eventType, String message) {
+        NotificationEntity notification = new NotificationEntity();
+        notification.ticketId = ticketId;
+        notification.recipientUserId = recipientUserId;
+        notification.eventId = eventId;
+        notification.eventType = eventType;
+        notification.message = message;
+        return notification;
+    }
+
+    public Long getNotificationId() { return notificationId; }
+    public Long getTicketId() { return ticketId; }
+    public Long getRecipientUserId() { return recipientUserId; }
+    public String getEventId() { return eventId; }
+    public String getEventType() { return eventType; }
+    public String getMessage() { return message; }
+    public String getReadStatus() { return readStatus; }
+    public OffsetDateTime getCreatedAt() { return createdAt; }
+    public OffsetDateTime getReadAt() { return readAt; }
 }
 

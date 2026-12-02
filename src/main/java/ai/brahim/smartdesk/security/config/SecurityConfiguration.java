@@ -100,6 +100,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/technician/**").hasRole("TECHNICIAN")
                         .requestMatchers("/api/employee/**").hasRole("EMPLOYEE")
+                        .requestMatchers("/api/notifications/**").hasAnyRole("EMPLOYEE", "TECHNICIAN", "ADMIN")
                         .requestMatchers("/api/tickets", "/api/tickets/**").hasAnyRole("EMPLOYEE", "TECHNICIAN", "ADMIN")
                         .anyRequest().denyAll())
                 .exceptionHandling(exceptions -> exceptions
