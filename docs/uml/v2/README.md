@@ -1,6 +1,6 @@
 # SmartDesk — UML2 v2 (FR)
 
-Sources issus du cahier des charges v2.0 (sections 02–10, décisions D-001 à D-034). La version v2 comprend les huit sources PlantUML ci-dessous et conserve les valeurs techniques des enums en anglais.
+Sources tirées du cahier des charges v2.0 (sections 02–10, décisions D-001 à D-034). La version v2 comprend les huit sources PlantUML ci-dessous et conserve les valeurs techniques des enums en anglais.
 
 | Fichier | Diagramme |
 |---|---|
