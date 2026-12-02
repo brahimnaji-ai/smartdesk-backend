@@ -6,6 +6,7 @@ import ai.brahim.smartdesk.analysis.domain.TicketAnalysisRecommendation;
 import ai.brahim.smartdesk.analysis.domain.TicketAnalysisRequest;
 import ai.brahim.smartdesk.analysis.domain.TicketAnalyzer;
 import ai.brahim.smartdesk.ticket.domain.TicketPriority;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 
@@ -26,8 +27,9 @@ class TicketAnalysisFacadeTests {
     private final TicketAnalyzer analyzer = mock(TicketAnalyzer.class);
     private final ObjectMapper objectMapper = mock(ObjectMapper.class);
     private final TicketAnalysisRecommendationValidator validator = new TicketAnalysisRecommendationValidator();
+    private final AiAnalysisMetrics metrics = new AiAnalysisMetrics(new SimpleMeterRegistry());
     private final TicketAnalysisFacade facade = new TicketAnalysisFacade(
-            persistence, requestFactory, analyzer, validator, objectMapper);
+            persistence, requestFactory, analyzer, validator, objectMapper, metrics);
 
     @Test
     void successfulRecommendationIsPersistedAsJsonOutsideAnyOracleTransaction() throws Exception {
@@ -109,3 +111,4 @@ class TicketAnalysisFacadeTests {
                 List.of("Check the power cable"), 0.8);
     }
 }
+
