@@ -1,11 +1,11 @@
 # SmartDesk - Architecture Overview
 
-**Version:** 1.1  
-**Reference:** Cahier des charges v2.0 - D-001 to D-034
+**Version:** 1.2
+**Reference:** Cahier des charges v2.0 - D-001 to D-034, with additive D-035 in [ADR-007](adr-007-approved-web-frontend.md)
 
 ## 1. Architecture Style
 
-SmartDesk is a monolithic REST backend organized by business feature, with internal layers introduced where necessary.
+SmartDesk is an internal IT incident-management system. Its backend is a modular-monolithic REST application organized by business feature. An approved React web frontend is built as static assets and served by the Spring Boot application from the same origin; it does not introduce a second backend.
 
 The system manages internal IT incidents within a single organization.
 
@@ -28,11 +28,13 @@ The system manages internal IT incidents within a single organization.
 | Docker Compose | Container orchestration |
 | GitHub Actions | Continuous integration |
 | GHCR | Container image distribution |
+| React, TypeScript, Vite | Approved browser UI and frontend build (D-035) |
+| Node.js and npm | Frontend development and build tooling; not a production runtime service |
 
 ## 3. Deployment Architecture
 
 ```text
-Swagger UI / Postman
+Browser UI / Swagger UI / Postman
          |
       REST API
          |
@@ -46,6 +48,8 @@ Swagger UI / Postman
 ```
 
 - Exactly two application infrastructure containers.
+- The browser UI is packaged in the Spring Boot artifact; no separate frontend runtime container is added.
+- Vite development mode may proxy API calls to Spring Boot. Production UI and API use the same origin.
 - Private Docker network for backend-to-database communication.
 - Gemini remains an external service.
 - Oracle data is stored in a persistent volume.
@@ -62,6 +66,8 @@ Business features:
 - `reporting`
 - `security`
 - `shared`
+
+The web client is maintained separately under `frontend/`. It presents existing workflows and does not own domain rules or persistence.
 
 Internal layers are introduced according to feature requirements: controller, service, domain and repository.
 
@@ -100,6 +106,8 @@ Circular dependencies are prohibited.
 - Restricted Oracle runtime account.
 - Secrets excluded from Git.
 - HTTPS in production.
+- Same-origin browser requests use the existing session cookie and Spring Security CSRF token.
+- Do not persist passwords, session identifiers, or CSRF tokens in browser storage; backend authorization remains authoritative.
 
 ## 7. AI Integration
 
@@ -124,7 +132,7 @@ Circular dependencies are prohibited.
 
 ## 9. Scope Limitations
 
-- No graphical frontend.
+- The only approved UI is the role-aware React/TypeScript/Vite frontend bounded by additive D-035; no other frontend application or separate frontend runtime service is in scope.
 - No microservices.
 - No multi-tenancy.
 - No RAG or autonomous AI agents.
@@ -139,7 +147,8 @@ Circular dependencies are prohibited.
 - `docs/architecture/design-patterns.md`
 - `docs/database/schema.md`
 - `docs/uml/`
+- [ADR-007: Approved Web Frontend Scope Extension](adr-007-approved-web-frontend.md)
 
-The frozen cahier des charges is the authoritative source.
+The frozen cahier des charges is authoritative for D-001–D-034. ADR-007 is the accepted addendum for D-035 and governs only the approved frontend scope.
 
 Unresolved design decisions must be validated before implementation. Coding agents must not independently extend the project scope.

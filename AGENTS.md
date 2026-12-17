@@ -2,9 +2,9 @@
 
 ## 1. Project Context
 
-SmartDesk is an academic IT incident management backend combining UML2, GoF Design Patterns, Oracle administration, PL/SQL and AI integration.
+SmartDesk is an academic IT incident management system combining a Java backend for UML2, GoF Design Patterns, Oracle administration, PL/SQL and AI integration with the approved web frontend recorded in ADR-007.
 
-The project scope is frozen according to decisions D-001 through D-034.
+The original backend requirements remain frozen according to decisions D-001 through D-034. The only approved scope extension is D-035 in `docs/architecture/adr-007-approved-web-frontend.md`.
 
 ## 2. Source of Truth
 
@@ -16,8 +16,9 @@ Read the relevant documentation before implementing any issue:
 - `docs/architecture/design-patterns.md` — GoF patterns.
 - `docs/database/schema.md` — Database requirements.
 - `docs/uml/v2/` — Current UML design.
+- `docs/architecture/adr-007-approved-web-frontend.md` — Approved frontend scope and boundaries when working on frontend issues.
 
-The cahier des charges takes precedence over derived documentation.
+The cahier des charges remains authoritative for D-001–D-034. The accepted D-035 addendum in ADR-007 is authoritative only for the explicitly approved frontend scope and does not override other frozen requirements.
 
 If requirements conflict or essential design decisions remain unresolved, report the blocker instead of inventing requirements.
 
@@ -25,6 +26,8 @@ If requirements conflict or essential design decisions remain unresolved, report
 
 - Java 25
 - Spring Boot
+- React, TypeScript and Vite for the approved web frontend (D-035)
+- Node.js and npm for frontend build tooling
 - Maven Wrapper
 - Spring Security
 - Spring Data JPA
@@ -36,11 +39,13 @@ If requirements conflict or essential design decisions remain unresolved, report
 - JUnit and Mockito
 - GitHub Actions and GHCR
 
-Do not introduce additional dependencies or technologies without approval.
+Do not introduce additional dependencies or technologies beyond the approved stack without approval. Frontend dependencies beyond React, TypeScript and Vite require explicit approval.
 
 ## 4. Architecture Rules
 
 - Maintain a single modular monolithic backend.
+- Keep frontend source in the separate `frontend/` directory; it is a presentation client and must not become a second backend or duplicate business rules.
+- Package built frontend assets in the Spring Boot artifact and serve them from the same origin as the REST API. Do not add a frontend runtime container.
 - Organize code by feature: `ticket`, `user`, `category`, `analysis`, `notification`, `reporting`, `security`, `shared`.
 - Follow SOLID and separation of concerns.
 - Avoid circular dependencies.
@@ -158,6 +163,6 @@ An issue is complete when:
 
 ## 13. Restrictions
 
-Do not introduce microservices, RAG, autonomous application agents, Redis, message brokers, Keycloak, graphical frontends, WebSockets, email delivery or Kubernetes.
+Do not introduce microservices, RAG, autonomous application agents, Redis, message brokers, Keycloak, a frontend runtime service, WebSockets, email delivery or Kubernetes. The only approved graphical frontend is the React/TypeScript/Vite web UI bounded by D-035.
 
 Do not expand the frozen project scope without explicit approval.

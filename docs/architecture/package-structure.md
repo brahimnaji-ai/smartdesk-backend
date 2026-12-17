@@ -1,11 +1,31 @@
 # SmartDesk — Package Structure
 
-**Version:** 1.1  
-**Reference:** Cahier des charges v2.0 — Section 10, D-026
+**Version:** 1.2
+**Reference:** Cahier des charges v2.0 — Section 10, D-026; additive D-035 in [ADR-007](adr-007-approved-web-frontend.md)
 
 ## 1. Organization
 
-SmartDesk is a Maven-based monolithic backend organized by business feature, with internal layers introduced when necessary.
+The backend is a Maven-based modular monolith organized by business feature, with internal layers introduced when necessary. The approved browser client is a separate source tree under `frontend/`; Spring Boot serves its compiled static assets from the same origin.
+
+The frontend source has its own application structure:
+
+```text
+frontend/
+  package.json
+  package-lock.json
+  vite.config.ts
+  src/
+    main.tsx
+    api.ts
+    ui.tsx
+    tickets.tsx
+    ticket-actions.ts
+    admin.tsx
+    notifications.tsx
+    style.css
+```
+
+The frontend is a presentation client only. It calls the existing REST API and must not duplicate authorization, lifecycle, or database rules. Its compiled output is included in the Spring Boot artifact; it is not a separate runtime service.
 
 ## 2. Target Package Structure
 
@@ -77,8 +97,8 @@ ticket/
 - Organize Design Patterns inside their respective features.
 - Do not create a global `patterns` package.
 - Mirror production packages in the test directory.
-- Do not introduce unapproved modules or dependencies.
-- Respect the frozen functional and architectural specifications.
+- Do not introduce unapproved modules or dependencies; React, TypeScript, and Vite are approved only for the D-035 frontend scope.
+- Respect D-001–D-034 and the additive frontend boundary D-035.
 
 ## 8. References
 
@@ -86,3 +106,4 @@ ticket/
 - D-020 — Java / PL/SQL responsibilities.
 - D-023 — Spring Data JPA and Spring JDBC.
 - D-026 — Feature-oriented architecture.
+- D-035 - Approved frontend scope extension (ADR-007).

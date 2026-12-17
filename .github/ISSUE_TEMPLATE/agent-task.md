@@ -8,11 +8,12 @@ assignees: ""
 
 ## Objective
 
-Describe one concrete outcome. Keep this issue to one bounded implementation slice in the seven-day, approximately 14-issue plan.
+Describe one concrete outcome and keep it to one bounded implementation slice. The original seven-day backend issue plan is complete; approved follow-up work may cover the D-035 frontend scope.
 
 ## Context and requirement references
 
 - Cahier des charges: section / requirement / decision (for example, `D-020`).
+- Approved additive scope decision, when applicable: `docs/architecture/adr-007-approved-web-frontend.md` (`D-035`).
 - Related docs or UML: `docs/...`
 - Related issue(s): `#...` or `None`
 
@@ -23,9 +24,9 @@ Describe one concrete outcome. Keep this issue to one bounded implementation sli
 
 ## Technical constraints
 
-- Follow `AGENTS.md` and the frozen specification; preserve the modular monolith and approved stack.
+- Follow `AGENTS.md`, frozen D-001–D-034, and any explicitly approved additive decision such as D-035; preserve the modular monolith and approved stack.
 - Respect applicable architecture, database, security, and coding rules from the references above.
-- Do not expand scope, add unapproved dependencies, or modify unrelated files.
+- Do not expand scope beyond the referenced approved decisions, add unapproved dependencies, or modify unrelated files.
 
 ## Dependencies
 
@@ -44,6 +45,7 @@ Describe one concrete outcome. Keep this issue to one bounded implementation sli
 
 - Windows: `.\mvnw.cmd clean verify`
 - Linux/macOS: `./mvnw clean verify`
+- Frontend issues: include the documented frontend install/build command when a frontend package exists.
 - Additional or manual Oracle / REST checks, if applicable: `...`
 
 ## Deliverables

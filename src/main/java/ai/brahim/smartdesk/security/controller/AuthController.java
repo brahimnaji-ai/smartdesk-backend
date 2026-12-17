@@ -20,6 +20,7 @@ import org.springframework.security.web.authentication.session.SessionAuthentica
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -89,6 +90,17 @@ public class AuthController {
         SecurityContextHolder.setContext(context);
         securityContextRepository.saveContext(context, request, response);
         return SessionResponse.from(updated);
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    ResponseEntity<?> invalidCurrentPassword() {
+        return ResponseEntity.badRequest().body(java.util.Map.of("error", "Current password is invalid"));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    ResponseEntity<?> invalidPassword() {
+        return ResponseEntity.badRequest().body(java.util.Map.of("error",
+                "New password must differ from the current password and contain at least 12 characters and at most 72 UTF-8 bytes"));
     }
 
     public record LoginRequest(@NotBlank @Email @Size(max = 254) String email,

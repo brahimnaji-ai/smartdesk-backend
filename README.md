@@ -1,16 +1,17 @@
 # SmartDesk backend
 
-SmartDesk is a Java 25 Spring Boot modular monolith for internal IT incident management, built against the frozen cahier des charges v2.0.
+SmartDesk is a Java 25 Spring Boot modular monolith for internal IT incident management, built against the frozen cahier des charges v2.0. The React/TypeScript/Vite web frontend is covered by additive decision D-035. See [ADR-007](docs/architecture/adr-007-approved-web-frontend.md).
 
 ## Start and validate
 
-See [local development](docs/deployment/local-development.md) for Oracle 26ai Free, Docker Compose, local credentials, readiness, GHCR pulls, and manual deployment.
+See [local development](docs/deployment/local-development.md) for Oracle 26ai Free, Docker Compose, local credentials, readiness, GHCR pulls, and manual deployment. The [frontend guide](docs/frontend/validation.md) covers the build and browser checks.
 
-Run application verification with `./mvnw clean verify` (Linux/macOS) or `./mvnw.cmd clean verify` (Windows). The CI workflow runs `clean verify` on pull requests and pushes to `main`; a successful push to `main` publishes the verified API image to GHCR using the full commit SHA.
+Run `npm ci --prefix frontend`, `npm --prefix frontend test`, and `npm --prefix frontend run build`, then `./mvnw clean verify` (Linux/macOS) or `./mvnw.cmd clean verify` (Windows). CI builds the frontend before Maven and publishes the verified image on successful pushes to `main`.
 
 ## Project documentation
 
 - [Architecture and package structure](docs/architecture/overview.md)
+- [Approved frontend scope extension (ADR-007)](docs/architecture/adr-007-approved-web-frontend.md)
 - [Database schema and Oracle contracts](docs/database/schema.md)
 - [API: tickets](docs/api/ticket-management.md) and [administration](docs/api/admin-management.md)
 - [Security manual checks](docs/security/manual-authentication-checklist.md)

@@ -3,6 +3,7 @@
 ## Prerequisites
 
 - Docker Desktop using Linux containers and Docker Compose v2.
+- Node.js 24 and npm for frontend development and builds.
 - Access to Oracle Container Registry and acceptance of the Oracle Database Free image terms.
 - A local copy of `.env.example` named `.env` with three distinct development passwords.
 
@@ -15,7 +16,7 @@ The selected Oracle image is `container-registry.oracle.com/database/free:23.26.
 - [Flyway Oracle database support](https://documentation.red-gate.com/fd/oracle-database-277579323.html)
 - [Official Maven image tags](https://hub.docker.com/_/maven)
 
-The API container uses the production Dockerfile and runs the packaged application as UID 10001. Compose still starts exactly two services: the API and Oracle. Build the JAR before starting the stack. The API image is named `smartdesk-api:local` by default and can be selected with `SMARTDESK_API_IMAGE`.
+The API container runs the packaged application as UID 10001. Compose starts only the API and Oracle. The D-035 frontend is packaged in the same JAR. See [frontend build and validation](../frontend/validation.md). The API image defaults to smartdesk-api:local and can be selected with SMARTDESK_API_IMAGE.
 
 ## Start
 
@@ -24,13 +25,15 @@ In PowerShell, from the repository root:
 ```powershell
 Copy-Item .env.example .env
 # Edit .env and set three distinct local passwords without double quotes.
+npm ci --prefix frontend
+npm --prefix frontend run build
 ./mvnw.cmd --batch-mode clean verify
 docker compose up --build --wait
 ```
 
 The first Oracle startup initializes the database and may take several minutes. The checked-in Oracle setup script creates the `SMARTDESK_DATA` tablespace, the Flyway owner `SMARTDESK_OWNER`, and the restricted runtime account `SMARTDESK_APP`. The script runs only when Oracle initializes a new data volume. Password values come from `.env`; the checked-in example contains placeholders only. V3 needs `CREATE ANY CONTEXT` for Flyway to create the trusted audit namespace. Fresh-volume bootstrap grants it temporarily; for an existing volume, run `docker/oracle/admin/01-configure-smartdesk-privileges.sql` before starting the API. After V3 succeeds, run `docker/oracle/admin/02-revoke-owner-context-bootstrap-privilege.sql` as SYSDBA to remove the bootstrap privilege.
 
-The API is available at `http://localhost:8080`. Oracle's listener is published on `127.0.0.1:1521` for local administration, while the API connects over the private Compose network at `oracle-db:1521/FREEPDB1`. The persistent `oracle-data` volume retains database files when containers are recreated.
+The UI and API are available at http://localhost:8080/. Oracle is published on 127.0.0.1:1521 for local administration, and the API connects over the private Compose network at oracle-db:1521/FREEPDB1. The oracle-data volume retains database files when containers are recreated.
 
 ## Readiness and checks
 
@@ -54,14 +57,16 @@ Run Java validation from the host with `./mvnw.cmd clean verify`. Do not use `do
 
 ## Build and run the API image
 
-Build the production image locally after Maven verification:
+Build the frontend and verify the application before building the production image.
 
 ```powershell
+npm ci --prefix frontend
+npm --prefix frontend run build
 ./mvnw.cmd --batch-mode clean verify
 docker compose up --build --wait
 ```
 
-The image contains only the packaged application and a Java 25 runtime. It has no credentials baked in; Compose supplies database and optional Gemini values at runtime. The container runs as the unprivileged `smartdesk` user. Oracle remains a separate service with its existing persistent data volume.
+The image contains the packaged application and Java 25 runtime. Compose supplies database and optional Gemini values at runtime. The container runs as the unprivileged smartdesk user. Oracle remains a separate service.
 
 To run an image published by a successful push to `main`, authenticate to GHCR with a token that can read packages, set the SHA tag reported by the workflow, and start Compose without rebuilding:
 
