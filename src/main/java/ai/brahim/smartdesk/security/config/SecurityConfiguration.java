@@ -97,6 +97,7 @@ public class SecurityConfiguration {
                                 HttpServletResponse.SC_UNAUTHORIZED, "Session expired")))
                 .csrf(Customizer.withDefaults())
                 .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/", "/index.html", "/assets/**").permitAll()
                         .requestMatchers("/api/auth/csrf", "/api/auth/login", "/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers("/actuator/metrics", "/actuator/metrics/**").hasRole("ADMIN")
                         .requestMatchers("/api/auth/**").authenticated()

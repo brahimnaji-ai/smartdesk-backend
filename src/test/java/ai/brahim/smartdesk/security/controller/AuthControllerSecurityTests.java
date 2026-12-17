@@ -22,6 +22,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -98,6 +99,22 @@ class AuthControllerSecurityTests {
                         .content("{\"email\":\"person@example.test\",\"password\":\"wrong-password\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.error").value("Invalid email or password"));
+    }
+
+    @Test
+    void invalidCurrentPasswordReturnsAReadableValidationError() throws Exception {
+        SecurityUser principal = new SecurityUser(new UserCredentials(
+                1L, "person@example.test", "{bcrypt}hash", "EMPLOYEE", true, true));
+        Authentication authenticated = UsernamePasswordAuthenticationToken.authenticated(
+                principal, null, principal.getAuthorities());
+        when(passwordChangeService.changePassword(any(), any(), any()))
+                .thenThrow(new BadCredentialsException("Invalid current password"));
+
+        mockMvc.perform(post("/api/auth/password").with(authentication(authenticated)).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"currentPassword\":\"wrong\",\"newPassword\":\"a-new-password\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Current password is invalid"));
     }
 
     @Test
